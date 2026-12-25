@@ -10,6 +10,7 @@ Pure Python, so the rules / reports layers can use it too. Missing keys fall bac
   N_("Mon")                            -> marks a literal for the catalogs; translate later with tr()
 """
 import importlib
+import unicodedata
 
 LANGUAGES = {"en": "English", "fr": "Français", "ar": "العربية"}  # always shown in their own script
 RTL = {"ar"}
@@ -41,6 +42,13 @@ def menu_path(*parts: str) -> str:
     """'Data ▸ Add group…' in the current language (arrow mirrored for right-to-left, & mnemonics dropped).
     Pass N_("...") literals so the catalogs pick them up."""
     return (" ◂ " if is_rtl() else " ▸ ").join(t(p).replace("&", "") for p in parts)
+
+
+def iso(name: str) -> str:
+    """A name about to be followed by a number in a sentence. When its script runs against the UI language, Unicode
+    isolates keep it together: without them "<Arabic name> · 3 to place" shows the 3 on the wrong side of the name."""
+    against = {"L"} if is_rtl() else {"R", "AL"}
+    return f"\u2068{name}\u2069" if any(unicodedata.bidirectional(ch) in against for ch in name) else name
 
 
 def N_(msg: str) -> str:

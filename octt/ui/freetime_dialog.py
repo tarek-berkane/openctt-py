@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHB
 from octt import freetime
 from octt.i18n import N_, t as tr
 from octt.ui.dialogs import KINDS, CourseEditor
+from octt.ui import theme
 
 
 class FreeTimeDialog(QDialog):
@@ -40,7 +41,7 @@ class FreeTimeDialog(QDialog):
         self.summary = QLabel(wordWrap=True)
         self.together = QLabel(wordWrap=True)  # the selection's real effect: lessons together are not the sum of each
         self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Cancel)
         self.add_btn = self.box.addButton("", QDialogButtonBox.AcceptRole)
         self.box.accepted.connect(self.accept)

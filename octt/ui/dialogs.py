@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QSpinBox, QVBoxLayout, QWidget)
@@ -15,6 +16,7 @@ from octt.i18n import N_, t as tr
 from octt.model import Course, Document, Ep, Epg, Room, Teacher
 from octt.rules.soft import BLOCKS, BLOCKS_DEFAULT, STUDENT_KEYS, TEACHER_KEYS, defaults
 from octt.ui.slots import Slots
+from octt.ui import theme
 
 CHECKABLE = Qt.ItemIsUserCheckable | Qt.ItemIsEnabled
 
@@ -276,7 +278,7 @@ class EditDialog(QDialog):
         self.editor, self.entity = editor, None
         self.setWindowTitle(tr(editor.title))
         self.err = QLabel()
-        self.err.setStyleSheet("color: #b00020")
+        theme.mark(self.err)
         self.err.setWordWrap(True)
         box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         box.accepted.connect(self.accept)
@@ -308,6 +310,18 @@ SETTINGS_ROWS = {
     "student_gaps": (N_("Gaps (up to this many empty periods count)"), N_("periods")),
     "student_start": (N_("Preferred first period"), N_("period")),
     "course_blocks": (N_("Lesson blocks (fixed table by lessons/week)"), None),
+}
+# key -> what breaking the limit costs, in plain words (shown under the row)
+SETTINGS_HELP = {
+    "teacher_days": N_("A teacher with lessons on more days than this in a week is penalised."),
+    "teacher_daily": N_("A teacher with more lessons than this on one day is penalised."),
+    "teacher_continuous": N_("A teacher with more lessons than this back to back, without a free period, is penalised."),
+    "student_days": N_("A class with lessons on more days than this in a week is penalised."),
+    "student_daily": N_("A class with more lessons than this on one day is penalised."),
+    "student_continuous": N_("A class with more lessons than this back to back, without a free period, is penalised."),
+    "student_gaps": N_("A free period between two lessons of a class on the same day is penalised, if the gap is this short or shorter."),
+    "student_start": N_("A class whose day starts later than this period is penalised (1 = the first period)."),
+    "course_blocks": N_("A course whose weekly lessons are not split into the usual blocks is penalised (4 lessons = two double lessons)."),
 }
 GROUPS = {"teacher": N_("Teachers"), "student": N_("Students (per class / group)"), "course": N_("Courses")}
 
@@ -346,7 +360,13 @@ class SettingsDialog(QDialog):
                 self.weight[key] = QDoubleSpinBox(minimum=0, maximum=1000, decimals=2, singleStep=0.5)
                 grid.addWidget(self.weight[key], row, 3)
                 row += 1
-        lay.addWidget(QLabel(tr("Weight 0 = off. Lower total penalty is better; the solver minimises it.")))
+                note = QLabel(tr(SETTINGS_HELP[key]), wordWrap=True, indent=12)
+                note.setForegroundRole(QPalette.PlaceholderText)
+                lbl.setToolTip(note.text())
+                grid.addWidget(note, row, 0, 1, 4)
+                row += 1
+        lay.addWidget(QLabel(wordWrap=True, text=tr("Weight = how much each violation costs: 5 matters five times as much as 1, 0 switches it off. "
+                      "Lower total penalty is better; the solver minimises it.")))
         self.box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.RestoreDefaults)
         self.box.accepted.connect(self.accept)
         self.box.rejected.connect(self.reject)

@@ -3,7 +3,7 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """What each timetable view (class / teacher / room) shows. Pure functions, no Qt."""
-from octt.i18n import N_, menu_path, t as tr
+from octt.i18n import N_, iso, menu_path, t as tr
 from octt.model import Document, Placement, Slot
 from octt.rules.hard import fits_room
 
@@ -55,7 +55,7 @@ def title(doc: Document, view: View) -> str:
     if kind == "teacher":
         return doc.teachers[id_].name
     r = doc.rooms[id_]
-    return tr("Room {name} ({n} seats)", name=r.name, n=r.capacity)
+    return tr("Room {name} ({n} seats)", name=iso(r.name), n=r.capacity)
 
 
 def summary(doc: Document, view: View) -> str:
@@ -83,6 +83,12 @@ def tooltip(doc: Document, p: Placement) -> str:
     return (f"{course_name(c)}\n{tr('Class:')} {doc.eps[c.ep_id].name}\n{tr('Teacher:')} {doc.teachers[c.teacher_id].name}\n"
             f"{tr('Room:')} {doc.rooms[p.room_id].name}\n"
             + tr("{day}, period {p} ({term})", day=doc.days[p.day], p=p.term + 1, term=doc.terms[p.term]))
+
+
+def progress(doc: Document) -> tuple[int, int]:
+    """(lessons placed, lessons wanted) over the whole timetable."""
+    want = sum(c.lessons for c in doc.courses.values())
+    return want - sum(max(doc.unallocated(c), 0) for c in doc.courses), want
 
 
 def next_step(doc: Document) -> str | None:

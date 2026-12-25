@@ -5,6 +5,7 @@
 import copy
 import threading
 import time
+from collections import Counter
 
 from PySide6.QtCore import Qt, QThread, QTimer, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QHBoxLayout, QTabWidget, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QHeaderView,
@@ -15,6 +16,15 @@ from octt.i18n import N_, t as tr
 from octt.model import Document
 from octt.rules.soft import label, score, total
 from octt.ui.grid import Block, Grid
+
+def effect(doc: Document, res: solver.Result) -> tuple[int, int, int]:
+    """What applying `res` does to the lessons already on the grid: (newly placed, taken off, left as they are).
+    A lesson the solver takes off and puts back in the same slot counts as left alone."""
+    key = lambda ps: Counter((p.course_id, p.term, p.day) for p in ps)
+    before = key(doc.placements)
+    after = before - key(res.removes) + key(res.placements)
+    return sum((after - before).values()), sum((before - after).values()), sum((before & after).values())
+
 
 STATUS = {"OPTIMAL": N_("Optimal"), "FEASIBLE": N_("Feasible")}
 
@@ -54,16 +64,18 @@ class SolveDialog(QDialog):
         self.seconds = QDoubleSpinBox(minimum=1, maximum=3600, value=20, suffix=" " + tr("s"))
         self.status = QLabel(tr("Ready."))
         self.status.setWordWrap(True)
+        self.effect = QLabel(wordWrap=True)  # what the picked timetable changes on the real grid
         self.bar = QProgressBar(maximum=100, value=0)
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["#", tr("Penalty"), tr("Differs from #1"), tr("Biggest issues")])
+        self.table = QTableWidget(0, 5)
+        self.table.setHorizontalHeaderLabels(["#", tr("Preferences missed"), tr("Penalty"), tr("Differs from #1"), tr("Biggest issues")])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.verticalHeader().hide()
-        for c in range(3):
+        self.table.horizontalHeaderItem(2).setToolTip(tr("The missed preferences, each counted by its weight in the settings. The solver makes this as low as it can."))
+        for c in range(4):
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
         self.table.itemSelectionChanged.connect(self._selected)
         self.kind, self.entity = QComboBox(), QComboBox()
         for k, name in (("class", tr("Classes")), ("teacher", tr("Teachers")), ("room", tr("Rooms"))):
@@ -120,6 +132,7 @@ class SolveDialog(QDialog):
             note.setWordWrap(True)
             side.addWidget(note)
         side.addWidget(self.status)
+        side.addWidget(self.effect)
         side.addWidget(self.bar)
         side.addWidget(self.log)
         side.addStretch(1)
@@ -167,7 +180,7 @@ class SolveDialog(QDialog):
         self.table.insertRow(r)
         slots = lambda x: {(p.course_id, p.term, p.day) for p in x.placements}
         diff = len(slots(res) - slots(self.results[0]))  # lessons that sit in another slot than in timetable 1
-        for c, v in enumerate((str(r + 1), f"{res.penalty:g}", "–" if not r else str(diff), issues(res))):
+        for c, v in enumerate((str(r + 1), str(len(score(self.preview_doc(res)))), f"{res.penalty:g}", "–" if not r else str(diff), issues(res))):
             self.table.setItem(r, c, QTableWidgetItem(v))
         best = min(range(len(self.results)), key=lambda i: self.results[i].penalty)
         self.table.selectRow(best)  # the lowest penalty so far is preselected; the user can pick another
@@ -212,10 +225,29 @@ class SolveDialog(QDialog):
         rows = self.table.selectionModel().selectedRows()
         self.result = self.results[rows[0].row()] if rows else None
         self._show()
+        self._effect()
         self.apply.setEnabled(not self.busy and self.result is not None and bool(self.result.placements or self.result.removes))
+
+    def _effect(self):
+        if self.result is None or not self.result.ok:
+            return self.effect.clear()
+        new, gone, kept = effect(self.doc, self.result)
+        text = tr("Applying this: {new} lesson(s) placed, {gone} taken off their slot, {kept} stay where they are.",
+                  new=new, gone=gone, kept=kept)
+        after = self.preview_doc(self.result)
+        old, pens = score(self.doc), score(after)
+        placed, want = views.progress(after)
+        if placed == views.progress(self.doc)[0]:  # the same lessons, arranged otherwise: before and after compare
+            text += " " + tr("Preferences missed: {a} → {b} (penalty {p} → {q}).", a=len(old), b=len(pens),
+                             p=f"{total(old):g}", q=f"{total(pens):g}")
+        else:  # more lessons, more to judge: a rising number would look like a loss
+            text += " " + tr("The timetable then has {n} of {m} lessons placed and {k} preference(s) missed.",
+                             n=placed, m=want, k=len(pens))
+        self.effect.setText(text)
 
     def _done(self, results: list):
         self.timer.stop()
+        self.effect.clear()
         self.busy = False
         self.stop.setEnabled(False)
         self.go.setEnabled(True)

@@ -6,7 +6,7 @@
 import copy
 from collections import Counter
 
-from octt.i18n import N_, t as tr
+from octt.i18n import N_, iso, t as tr
 from octt.model import Course, Document, Ep, Epg, Room, Teacher
 from octt.rules.hard import broken_hold_together
 from octt.rules.place import placement_problems
@@ -189,6 +189,11 @@ def _dups(pairs) -> list[str]:
 
 
 def audit(doc: Document) -> list[str]:
+    """Everything wrong with the document: bad data, or (only once the data is sound) lessons that break a hard rule."""
+    return data_problems(doc) or placement_problems(doc)
+
+
+def data_problems(doc: Document) -> list[str]:
     out = []
     for kind, rows in ((N_("group"), doc.epgs), (N_("class"), doc.eps), (N_("teacher"), doc.teachers),
                        (N_("room"), doc.rooms), (N_("course"), doc.courses)):
@@ -231,9 +236,9 @@ def audit(doc: Document) -> list[str]:
     if out:  # placement checks assume the references above are sound
         return out
     placed = Counter(p.course_id for p in doc.placements)
-    out += [tr("{name}: {n} more lesson(s) placed than allowed", name=c.name, n=placed[c.id] - c.lessons)
+    out += [tr("{name}: {n} more lesson(s) placed than allowed", name=iso(c.name), n=placed[c.id] - c.lessons)
             for c in doc.courses.values() if placed[c.id] > c.lessons]
-    return out or placement_problems(doc)
+    return out
 
 
 def trial(doc: Document, mutate) -> list[str]:

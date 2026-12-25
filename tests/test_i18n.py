@@ -125,24 +125,47 @@ def menu_titles(w):
 
 def test_window_switches_language_live_and_remembers_it():
     w = window(demo())
-    assert menu_titles(w) == ["File", "Edit", "Data", "Tools", "Help"] and w.tabs.tabText(1) == "Teachers"
+    assert menu_titles(w) == ["File", "Edit", "View", "Data", "Tools", "Help"] and w.tabs.tabText(1) == "Teachers"
     try:
         w.set_language("fr")
-        assert menu_titles(w) == ["Fichier", "Édition", "Données", "Outils", "Aide"]
+        assert menu_titles(w) == ["Fichier", "Édition", "Affichage", "Données", "Outils", "Aide"]
         assert w.tabs.tabText(1) == "Enseignants" and w.windowTitle() == "Sans titre[*] — OpenCTT"
-        assert w.score_btn.text() == "Pénalité 0 ✓" and "séances placées" in w.summary_lbl.text()
+        assert w.status_btns["place"].text() == "1/8 placées" and "séances placées" in w.summary_lbl.text()
         assert w.items[3].text(0).endswith("à placer") and not APP.layoutDirection() == Qt.RightToLeft
         w.set_language("ar")
-        assert menu_titles(w) == ["ملف", "تحرير", "البيانات", "أدوات", "مساعدة"] and w.tabs.tabText(0) == "الصفوف"
+        assert menu_titles(w) == ["ملف", "تحرير", "عرض", "البيانات", "أدوات", "مساعدة"] and w.tabs.tabText(0) == "الصفوف"
         assert APP.layoutDirection() == Qt.RightToLeft and w.layoutDirection() == Qt.RightToLeft
         assert w.prefs.value("language") == "ar"
         langs = {a.text(): a.isChecked() for a in w.findChildren(type(w._actions[0])) if a.isCheckable()}
         assert langs.get("العربية") and not langs.get("English")
         w.set_language("en")
-        assert menu_titles(w) == ["File", "Edit", "Data", "Tools", "Help"] and APP.layoutDirection() == Qt.LeftToRight
+        assert menu_titles(w) == ["File", "Edit", "View", "Data", "Tools", "Help"] and APP.layoutDirection() == Qt.LeftToRight
         assert w.windowTitle() == "Untitled[*] — OpenCTT" and w.tabs.tabText(2) == "Rooms"
     finally:
         language.apply("en")
+
+
+def test_a_name_against_the_reading_direction_keeps_its_number_on_the_right_side():
+    from octt import views
+    assert i18n.iso("Ada") == "Ada" and i18n.iso("أحمد") == "\u2068أحمد\u2069"
+    with lang("ar"):
+        assert i18n.iso("Ada") == "\u2068Ada\u2069" and i18n.iso("أحمد") == "أحمد"
+    d = demo()
+    d.teachers[1].name = "أحمد بن علي"
+    d.rooms[1].name = "قاعة"
+    w = window(d)
+    assert w.teachers.item(0).text() == "\u2068أحمد بن علي\u2069  · 5 to place"
+    assert views.title(d, ("room", 1)) == "Room \u2068قاعة\u2069 (30 seats)"
+    w.filter.setText("أحمد")  # the marks are for display only: the filter works on the bare name
+    assert not w.teachers.item(0).isHidden() and w.teachers.item(1).isHidden()
+
+
+def test_new_document_dialog_says_where_days_can_be_changed_later():
+    from PySide6.QtWidgets import QLabel
+    for code, where in (("en", "Edit ▸ Timetable properties…"), ("fr", "Édition ▸ "), ("ar", "تحرير ◂ ")):
+        with lang(code):
+            dlg = NewDocumentDialog()
+            assert any(where in l.text() for l in dlg.findChildren(QLabel))
 
 
 def test_banner_and_hints_name_the_real_menu_entries_in_each_language():

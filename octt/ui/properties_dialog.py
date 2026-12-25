@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayo
 from octt import ops
 from octt.i18n import t as tr
 from octt.model import Document
+from octt.ui import theme
 
 
 def _min(hhmm: str) -> int:
@@ -113,5 +114,5 @@ class PropertiesDialog(QDialog):
         except ValueError as e:
             ok = False
             self.info.setText(str(e))
-        self.info.setStyleSheet("" if ok else "color: #b00020")
+        theme.mark(self.info, not ok)
         self.box.button(QDialogButtonBox.Ok).setEnabled(ok)

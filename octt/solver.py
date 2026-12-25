@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from ortools.sat.python import cp_model
 
 from octt.diagnose import explain
-from octt.i18n import t as tr
+from octt.i18n import iso, t as tr
 from octt.model import Document, Placement
 from octt.rules.hard import broken_hold_together, fits_room, violations
 from octt.rules.soft import BLOCKS, BLOCKS_DEFAULT, WEIGHTS, defaults, score, total
@@ -152,7 +152,7 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
         if len(u.slots) < u.n:
             top = ", ".join(w for w, _ in sorted(why.items(), key=lambda kv: -kv[1])[:2])
             stuck.append(tr("{course}: {n} lesson(s) but only {slots} possible slot(s)",
-                           course=f"{u.leader.name} {u.leader.group}".strip(), n=u.n, slots=len(u.slots))
+                           course=iso(f"{u.leader.name} {u.leader.group}".strip()), n=u.n, slots=len(u.slots))
                          + (f" — {top}" if top else ""))
     if stuck:
         return [Result("INFEASIBLE", tr("Not enough possible slots:") + "\n" + "\n".join(stuck))]

@@ -9,7 +9,7 @@ import copy
 from collections import Counter
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QColor, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView,
                                QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSplitter,
                                QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
@@ -18,9 +18,9 @@ from octt import ops, paste
 from octt.i18n import N_, t as tr
 from octt.model import Document
 from octt.ui.dialogs import KINDS
+from octt.ui import theme
 
 ID, SORT = Qt.UserRole, Qt.UserRole + 1
-WARN, MUTED = QColor("#b00020"), QColor("#808080")
 
 
 class Item(QTableWidgetItem):
@@ -32,7 +32,7 @@ class Item(QTableWidgetItem):
         if not isinstance(value, str):
             self.setTextAlignment(Qt.AlignTrailing | Qt.AlignVCenter)  # numbers line up on their last digit
         if warn:
-            self.setForeground(QBrush(WARN))
+            self.setForeground(QBrush(QColor(theme.error_color())))
             self.setToolTip(warn)
 
     def __lt__(self, other):
@@ -162,7 +162,7 @@ class Page(QWidget):
         self.scroll = QScrollArea(widgetResizable=True)
         self.scroll.setFrameShape(QScrollArea.NoFrame)
         self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        theme.mark(self.err)
         self.save_btn = QPushButton(tr("Save"))
         self.revert_btn = QPushButton(tr("Revert"))
         self.save_btn.setDefault(True)
@@ -389,7 +389,7 @@ class PasteDialog(QDialog):
         self.preview.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.preview.horizontalHeader().setStretchLastSection(True)
         self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.box.accepted.connect(self.accept)
         self.box.rejected.connect(self.reject)
@@ -411,7 +411,7 @@ class PasteDialog(QDialog):
             for c, value in enumerate([*row.cells, row.note]):
                 item = QTableWidgetItem(value)
                 if not row.added:
-                    item.setForeground(QBrush(WARN if row.error else MUTED))
+                    item.setForeground(QBrush(QColor(theme.error_color()) if row.error else self.palette().color(QPalette.PlaceholderText)))
                 t.setItem(r, c, item)
         n = sum(row.added for row in rows)
         ok = self.box.button(QDialogButtonBox.Ok)

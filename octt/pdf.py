@@ -16,11 +16,11 @@ from octt.ui.language import text_font
 DPI, MARGIN_MM = 300, 12
 
 
-def write_pdf(pages: list[Page], path: str, st=None) -> None:
+def write_pdf(pages: list[Page], path: str, st=None, meta: dict | None = None) -> None:
     """All pages share one orientation (taken from the first); every report kind is uniform."""
     if not pages:
         raise ValueError("nothing to print")
-    from octt.export import Style, restyle  # late: export imports this module lazily
+    from octt.export import Style, compose, restyle  # late: export imports this module lazily
     st = st or Style()
     w = QPdfWriter(path)
     w.setResolution(DPI)
@@ -36,7 +36,8 @@ def write_pdf(pages: list[Page], path: str, st=None) -> None:
         font.setFamily(st.font)
     doc.setDefaultFont(font)
     doc.setPageSize(QSizeF(W, H))
-    doc.setHtml(restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st))
+    made = compose(pages, st, meta)  # the user's template, if any (raises TemplateError when it is wrong)
+    doc.setHtml(made[0] if made else restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st))
     painter = QPainter(w)
     n = doc.pageCount()
     for i in range(n):

@@ -6,7 +6,7 @@
 from dataclasses import dataclass
 
 from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QDrag, QFont, QFontMetrics, QIcon, QPainter, QPalette, QPen, QPixmap
+from PySide6.QtGui import QBrush, QColor, QDrag, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QHeaderView, QListWidget, QListWidgetItem,
                                QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem)
 
@@ -27,6 +27,32 @@ class Block:
     color: str
     tip: str = ""
     locked: bool = False  # pinned: drawn with a padlock, the solver and drag/drop leave it alone
+
+
+def padlock(locked: bool, size: int = 32) -> QIcon:
+    """A drawn padlock (closed on amber-brown, open in the text colour): theme icon sets don't all ship one."""
+    pm = QPixmap(size, size)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    col = QColor("#1c1917") if locked else QApplication.palette().text().color()
+    pen = QPen(col, size / 9)
+    pen.setCapStyle(Qt.RoundCap)
+    p.setPen(pen)
+    u = size / 32
+    shackle = QPainterPath()
+    if locked:
+        shackle.moveTo(9 * u, 14 * u)
+        shackle.lineTo(9 * u, 10 * u)
+    else:  # open: the left leg floats free of the body
+        shackle.moveTo(9 * u, 7 * u)
+    shackle.arcTo(9 * u, 3 * u, 14 * u, 14 * u, 180, -180)  # the arch
+    shackle.lineTo(23 * u, 14 * u)
+    p.drawPath(shackle.translated(0, 0 if locked else -2 * u))  # open: lifted clear of the body
+    p.setBrush(col)
+    p.drawRoundedRect(5 * u, 14 * u, 22 * u, 15 * u, 3 * u, 3 * u)
+    p.end()
+    return QIcon(pm)
 
 
 def swatch(color: str, size: int = 14) -> QIcon:
@@ -68,6 +94,18 @@ def no_entry(size: int = 28) -> QPixmap:
     _no_entry(p, QPointF(size / 2, size / 2), size / 2 - 1)
     p.end()
     return pm
+
+
+def _check(p: QPainter, c: QPointF, r: float):
+    """Green disc with a white tick: the shape that says "accepted" for those who cannot tell green from red."""
+    p.save()
+    p.setPen(QPen(Qt.white, max(1.0, r / 7)))
+    p.setBrush(GREEN)
+    p.drawEllipse(c, r, r)
+    p.setPen(QPen(Qt.white, max(1.5, r / 4), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.drawPolyline([QPointF(c.x() - r * 0.45, c.y() + r * 0.02), QPointF(c.x() - r * 0.1, c.y() + r * 0.38),
+                    QPointF(c.x() + r * 0.5, c.y() - r * 0.35)])
+    p.restore()
 
 
 def _no_entry(p: QPainter, c: QPointF, r: float):
@@ -125,11 +163,27 @@ class LessonList(QListWidget):
     def fill(self, rows: list[tuple[int, str, str]]):
         """rows: (course_id, text, color)"""
         self.target = self.hover = False
+        self.blockSignals(True)  # a refill is not a pick: currentItemChanged would arm the grid
         self.clear()
         for cid, text, color in rows:
             it = QListWidgetItem(swatch(color), text, self)
             it.setData(Qt.UserRole, cid)
             it.setData(Qt.UserRole + 1, color)
+        self.blockSignals(False)
+
+    def pick(self, cid: int) -> bool:
+        for r in range(self.count()):
+            if self.item(r).data(Qt.UserRole) == cid:
+                self.setCurrentRow(r)
+                return True
+        return False
+
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key_Escape and self.currentRow() >= 0:
+            self.setCurrentRow(-1)
+            self.clearSelection()
+        else:
+            super().keyPressEvent(e)
 
     def paintEvent(self, e):
         super().paintEvent(e)
@@ -222,6 +276,11 @@ class CellDelegate(QStyledItemDelegate):
             p.drawText(QRectF(inner.left(), inner.top() + fm.height(), inner.width(), fm2.height()), flags,
                        fm2.elidedText(b.detail, Qt.ElideRight, int(inner.width())))
 
+    def _font(self, option) -> QFont:
+        f = QFont(option.font)
+        f.setPointSizeF(f.pointSizeF() * self.parent().zoom)
+        return f
+
     def paint(self, painter, option, index):
         st: DragState | None = self.parent().dnd
         slot = (index.row(), index.column())
@@ -235,16 +294,22 @@ class CellDelegate(QStyledItemDelegate):
         rtl = option.direction == Qt.RightToLeft
         if st and st.src == slot:
             painter.setOpacity(0.35)  # the lesson being moved looks "lifted" from its cell
+        font = self._font(option)
         for i, b in enumerate(blocks):
             h = r.height() / len(blocks)
-            self.block(painter, QRectF(r.x() + 3, r.y() + i * h + 3, r.width() - 6, h - 6), b, option.font, rtl=rtl)
+            self.block(painter, QRectF(r.x() + 3, r.y() + i * h + 3, r.width() - 6, h - 6), b, font, rtl=rtl)
         painter.setOpacity(1)
         if st:
             self._feedback(painter, option, r, st, slot, blocks, rtl)
         if option.state & QStyle.State_Selected:
             painter.setBrush(Qt.NoBrush)
             painter.setPen(QPen(self.highlight, 2.5))
-            painter.drawRect(r.adjusted(1.5, 1.5, -1.5, -1.5))
+            box = r
+            if len(blocks) > 1:  # a shared cell: outline the one lesson Delete would take off
+                cur = self.parent().current_block()
+                h, k = r.height() / len(blocks), blocks.index(cur) if cur in blocks else 0
+                box = QRectF(r.x(), r.y() + k * h, r.width(), h)
+            painter.drawRect(box.adjusted(1.5, 1.5, -1.5, -1.5))
         painter.restore()
 
     def _feedback(self, p: QPainter, option, r: QRectF, st: "DragState", slot, blocks, rtl: bool = False):
@@ -275,12 +340,13 @@ class CellDelegate(QStyledItemDelegate):
         fill.setAlpha(105 if hover else 45)
         p.fillRect(r, fill)
         p.setBrush(Qt.NoBrush)
+        _check(p, QPointF(r.left() + 12 if rtl else r.right() - 12, r.top() + 12), 8)
         if hover:
             p.setPen(QPen(GREEN, 3))
             p.drawRect(frame)
             if not blocks:  # preview of the lesson as it will look once dropped
                 p.setOpacity(0.9)
-                self.block(p, r.adjusted(3, 3, -3, -3), st.block, option.font, ghost=True, rtl=rtl)
+                self.block(p, r.adjusted(3, 3, -3, -3), st.block, self._font(option), ghost=True, rtl=rtl)
                 p.setOpacity(1)
         else:
             c = QColor(GREEN)
@@ -314,12 +380,18 @@ class Grid(QTableWidget):
     remove = Signal(int, object)  # course, slot (Delete key)
     edit_course = Signal(int)  # double-click
     menu = Signal(int, int, object, object)  # row, col, course id or None, global pos
+    cancel = Signal()  # Esc while a lesson is armed
+    zoom_step = Signal(int)  # Ctrl+wheel: +1 / -1
+    ZOOMS = (0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0)
 
     def __init__(self):
         super().__init__()
+        self.zoom = 1.0  # scales the lesson text and the least height of a period
+        self.armed = False  # a to-place lesson was picked: click a green cell (or Enter) to put it there
         self.bad: dict[tuple[int, int], list[str]] = {}
         self.dnd: DragState | None = None  # live drag feedback, None when nothing is being dragged
         self._press = QPoint()
+        self._picked = None  # (row, col, course id) last clicked: which lesson of a shared cell is meant
         hl = QApplication.palette().highlight().color()
         pal = self.palette()
         pal.setBrush(QPalette.Highlight, Qt.transparent)  # no solid selection fill over the lesson blocks
@@ -337,6 +409,18 @@ class Grid(QTableWidget):
         self.verticalHeader().setDefaultAlignment(Qt.AlignCenter)
         self.setMouseTracking(True)
 
+    def set_zoom(self, z: float):
+        self.zoom = z
+        self.verticalHeader().setMinimumSectionSize(round(54 * z))
+        self.horizontalHeader().setMinimumSectionSize(round(60 * z))
+        self.viewport().update()
+
+    def wheelEvent(self, e):
+        if e.modifiers() & Qt.ControlModifier:
+            self.zoom_step.emit(1 if e.angleDelta().y() > 0 else -1)
+            return e.accept()
+        super().wheelEvent(e)
+
     def set_dims(self, days: list[str], terms: list[str]):
         self.setRowCount(len(terms))
         self.setColumnCount(len(days))
@@ -344,7 +428,7 @@ class Grid(QTableWidget):
         self.setVerticalHeaderLabels([f"{i + 1}\n{t}" for i, t in enumerate(terms)])
 
     def fill(self, cells: dict[tuple[int, int], list[Block]], unavailable: set):
-        self.bad, self.dnd = {}, None
+        self.bad, self.dnd, self.armed = {}, None, False
         for t in range(self.rowCount()):
             for d in range(self.columnCount()):
                 it = QTableWidgetItem()
@@ -361,11 +445,17 @@ class Grid(QTableWidget):
     def show_drag(self, block: Block, src, bad: dict):
         """A drag started: from now on every cell paints green (ok) or red (refused, with the reason)."""
         self.bad = bad
+        self.armed = False
         self.dnd = DragState(block, src, bad)
         self.viewport().update()
 
+    def arm(self, block: Block, bad: dict):
+        """Same green/red feedback as a drag, but it stays until the lesson is placed or Esc: click to place."""
+        self.show_drag(block, None, bad)
+        self.armed = True
+
     def end_drag(self):
-        self.bad, self.dnd = {}, None
+        self.bad, self.dnd, self.armed = {}, None, False
         self.viewport().update()
 
     def _set_hover(self, slot):
@@ -387,10 +477,33 @@ class Grid(QTableWidget):
         k = min(int((pos.y() - r.top()) / (r.height() / len(blocks))), len(blocks) - 1)
         return i.row(), i.column(), blocks[max(k, 0)]
 
+    def current_block(self) -> Block | None:
+        """The lesson Delete acts on: the one clicked, else the first in the selected cell. It is the one outlined."""
+        i = self.currentIndex()
+        blocks = (self.item(i.row(), i.column()).data(BLOCKS) or []) if i.isValid() else []
+        return next((b for b in blocks if (i.row(), i.column(), b.course_id) == self._picked), blocks[0] if blocks else None)
+
     # --- interaction ---------------------------------------------------------------------------
     def mousePressEvent(self, e):
         self._press = e.position().toPoint()
+        if (hit := self.block_at(self._press)) and hit[2]:
+            self._picked = hit[0], hit[1], hit[2].course_id
+            self.viewport().update()  # another lesson of the same cell: the selection itself does not change
+        if self.armed and e.button() == Qt.LeftButton and (slot := self._cell(e)) is not None:
+            if slot not in self.bad:
+                return self.dropped.emit(self.dnd.block.course_id, None, *slot)
+            self.hint.emit(" · ".join(self.bad[slot][:3]))  # refused: say why, then behave as usual (the block there can still be dragged)
         super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if self.armed and not e.buttons():
+            self._set_hover(self._cell(e))
+        super().mouseMoveEvent(e)
+
+    def leaveEvent(self, e):
+        if self.armed:
+            self._set_hover(None)
+        super().leaveEvent(e)
 
     def mouseDoubleClickEvent(self, e):
         if (hit := self.block_at(e.position().toPoint())) and hit[2]:
@@ -403,9 +516,15 @@ class Grid(QTableWidget):
             _start_drag(self, hit[2].course_id, (hit[0], hit[1]), hit[2].title, hit[2].color)
 
     def keyPressEvent(self, e):
+        if self.armed and e.key() == Qt.Key_Escape:
+            return self.cancel.emit()
+        if self.armed and e.key() in (Qt.Key_Return, Qt.Key_Enter) and (i := self.currentIndex()).isValid():
+            if (i.row(), i.column()) not in self.bad:
+                return self.dropped.emit(self.dnd.block.course_id, None, i.row(), i.column())
+            return self.hint.emit(" · ".join(self.bad[(i.row(), i.column())][:3]))
         if e.key() in (Qt.Key_Delete, Qt.Key_Backspace) and (i := self.currentIndex()).isValid():
-            if blocks := self.item(i.row(), i.column()).data(BLOCKS):
-                self.remove.emit(blocks[0].course_id, (i.row(), i.column()))
+            if b := self.current_block():
+                self.remove.emit(b.course_id, (i.row(), i.column()))
                 return
         super().keyPressEvent(e)
 

@@ -1,0 +1,227 @@
+"""The overview: its numbers, its ranking, and placing / removing from it."""
+import copy
+
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
+
+from octt import overview
+from octt.demo import demo
+from octt.model import Document, Ep, Epg, Placement
+from octt.rules.place import bad_slots, plan_place
+from octt.rules.soft import score, total
+from octt.ui import language
+from tests.fake_school import fake_school
+from tests.test_window import window
+
+
+def lines(t):
+    return {ln.id: ln for g in t.groups for ln in g.lines}
+
+
+def test_headings_share_a_faculty_only_when_the_names_do():
+    assert overview.heads(["Physics — Year 1", "Physics — Year 2", "Law — Year 1", "Grade 5"]) == {
+        "Physics — Year 1": "Physics", "Physics — Year 2": "Physics", "Law — Year 1": "Law — Year 1", "Grade 5": "Grade 5"}
+    d = Document(epgs={1: Epg(1, "Law — Y1"), 2: Epg(2, "Law — Y2")}, eps={1: Ep(1, "A", 1), 2: Ep(2, "A", 2)})
+    g, = overview.table(d, "class").groups
+    assert g.name == "Law" and [ln.name for ln in g.lines] == ["Law — Y1 · A", "Law — Y2 · A"]  # two classes "A" stay distinct
+
+
+def test_lines_count_lessons_gaps_free_rooms_and_conflicts():
+    d = demo()
+    d.placements[:] = [Placement(1, 0, 0, 1), Placement(1, 3, 0, 1)]
+    t = overview.table(d, "class")
+    ln = lines(t)[1]
+    assert ln.gaps == {(1, 0), (2, 0)} and (ln.want, ln.left) == (5, 3) and ln.todo == [(1, 1), (2, 2)] and not t.clashes
+    assert t.free_rooms[0, 0] == 1 and t.free_rooms[1, 0] == 2
+    d.eps[1].blocked.add((1, 0))
+    assert lines(overview.table(d, "class"))[1].gaps == {(2, 0)}  # a period nobody can use is not a gap
+    d.placements.append(Placement(3, 0, 0, 2))  # Ada in 5A and 5B at once
+    t = overview.table(d, "teacher")
+    assert lines(t)[1].clash and {(1, 0, 0), (3, 0, 0)} <= t.clashes
+    d.teachers[1].name = " "  # unsound data: the hard rules are not run on it
+    assert overview.table(d, "class").clashes == set()
+
+
+def test_options_agree_with_the_real_rules_and_the_real_score():
+    d = fake_school(40)
+    todo = [c for c in d.courses if d.unallocated(c) > 0]
+    held = [c for c in todo if d.courses[c].hold_together]
+    base = total(score(d))
+    for cid in [*todo[:4], *held[:2]]:
+        opts = overview.options(d, cid)
+        assert {s for s, o in opts.items() if o.why} == set(bad_slots(d, cid, None))
+        assert all(o.letter in "TCR" and bool(o.letter) == bool(o.why) for o in opts.values())
+        for (t, day), o in opts.items():
+            if not o.why:
+                full = copy.copy(d)
+                full.placements = d.placements + plan_place(d, cid, t, day)[1]
+                assert abs(total(score(full)) - base - o.cost) < 1e-9
+        ranked = sorted((o.rank, o.cost) for o in opts.values() if o.rank)
+        cheapest = min((o.cost for o in opts.values() if not o.why), default=None)
+        assert not ranked or ranked[0] == (1, cheapest) and [c for _, c in ranked] == sorted(c for _, c in ranked)
+
+
+def test_each_letter_names_what_is_in_the_way():
+    d = demo()
+    d.placements[:] = [Placement(1, 0, 0, 1)]  # Ada teaches 5A, first period
+    assert overview.options(d, 3)[0, 0].letter == "T"
+    assert overview.options(d, 2)[0, 0].letter == "C"
+    d.rooms[1].blocked.add((2, 2))
+    assert overview.options(d, 3)[2, 2].letter == "R"  # the lab is too small for 5B
+
+
+def spot(w, kind):
+    """Viewport position of the first drawn item of that kind in the picked row."""
+    g = w.overview.grid
+    i = next(i for i, r in enumerate(g.rows) if isinstance(r, overview.Line) and r.id == g.row)
+    y = g.head_h + i * g.row_h - g.verticalScrollBar().value()
+    it = next(x for x in g.items(g.rows[i]) if x.kind == kind)
+    return g._item_rect(it, y).center().toPoint(), it
+
+
+def click(w, pos):
+    QTest.mouseClick(w.overview.grid.viewport(), Qt.LeftButton, Qt.NoModifier, pos)
+
+
+def test_place_from_the_overview_and_undo():
+    w = window(demo())
+    w.overview_act.trigger()
+    g = w.overview.grid
+    assert w.in_overview and g.kind == "class" and g.row == 1 and g.armed == 1  # starts where the timetable was
+    pos, it = spot(w, "best")
+    assert it.text == "1" or it.text in "23"
+    click(w, pos)
+    assert (w.doc.placements[-1].course_id, (w.doc.placements[-1].term, w.doc.placements[-1].day)) == (1, it.slot)
+    assert w.status_btns["place"].text() == "2/8 placed" and g.armed == 1  # one more to go: stays picked
+    QTest.keyClick(g, Qt.Key_1)
+    assert len(w.doc.placements) == 3 and g.armed is None  # that was the last one
+    w.undo.undo()
+    w.undo.undo()
+    assert len(w.doc.placements) == 1 and lines(g.table)[1].left == 4
+
+
+def test_taking_a_lesson_off_shows_where_else_it_fits():
+    w = window(demo())
+    w.overview_act.trigger()
+    g = w.overview.grid
+    pos, it = spot(w, "same")  # Math, whose teacher is the one being placed
+    click(w, pos)
+    assert g.lesson == (1, 0, 0) and g.armed is None and not w.overview.off.isHidden() and "Ada Lovelace" in w.overview.text.text()
+    QTest.keyClick(g, Qt.Key_Delete)
+    assert w.doc.placements == [] and g.lesson is None and g.armed == 1 and g.opts
+
+
+def test_lock_forbids_changes_in_the_overview():
+    w = window(demo())
+    w.overview_act.trigger()
+    w.lock_act.trigger()
+    g = w.overview.grid
+    assert g.armed is None and not g.opts and "locked" in w.overview.hint.text()
+    g.pick_lesson((1, 0, 0), 1)
+    assert w.overview.off.isHidden()
+    QTest.keyClick(g, Qt.Key_Delete)
+    assert len(w.doc.placements) == 1
+    w.lock_act.trigger()
+    g.pick_line(1)
+    assert g.armed == 1
+
+
+def test_a_room_open_behind_the_overview_does_not_force_that_room():
+    w = window(demo())
+    w.show_view(("room", 1))
+    w.overview_act.trigger()
+    w.overview.grid.show_kind("class", 1)
+    w.overview.grid.arm(2)  # CS, 10 students: the smallest fitting room is the lab
+    pos, _ = spot(w, "best")
+    click(w, pos)
+    assert w.doc.placements[-1].course_id == 2 and w.doc.placements[-1].room_id == 2
+
+
+def test_filters_folding_day_view_and_going_back():
+    w = window(fake_school(40))
+    w.overview_act.trigger()
+    p, g = w.overview, w.overview.grid
+    p.collapse.click()
+    assert g.rows and all(isinstance(r, overview.Group) for r in g.rows)
+    p.expand.click()
+    assert sum(isinstance(r, overview.Line) for r in g.rows) == 40
+    p.filters.buttons()[1].click()
+    assert all(r.left for r in g.rows if isinstance(r, overview.Line)) and len(g.rows) < 80
+    p.kinds.buttons()[2].click()  # rooms have nothing to place: the filter goes back to All
+    assert g.kind == "room" and g.filter == "all" and not p.filters.buttons()[1].isEnabled()
+    p.kinds.buttons()[0].click()
+    p.query.setText("zzz")
+    assert not g.rows
+    p.query.clear()
+    x0, tw = g._track()
+    click(w, QPoint(int(x0 + tw * 0.5), 5))
+    assert g.day == 2 and g._cols() == len(w.doc.terms) and p.day.currentIndex() == 3
+    p.grab()  # paints the text of the day view
+    p.day.setCurrentIndex(0)
+    p.day.activated.emit(0)
+    assert g.day is None
+    ln = next(r for r in g.rows if isinstance(r, overview.Group)).lines[0]
+    g.pick_line(ln.id, reveal=True)
+    p.full.click()
+    assert not w.in_overview and not w.overview_act.isChecked() and w.view == ("class", ln.id)
+
+
+def test_edit_acts_on_what_the_overview_shows_not_on_the_hidden_side_panel():
+    w = window(demo())
+    assert w._current() == ("ep", 1)
+    w.overview_act.trigger()
+    w.overview.grid.show_kind("teacher", 2)
+    assert w._current() == ("teacher", 2)
+    w.overview.grid.pick_lesson((1, 0, 0), 1)
+    assert w._current() == ("course", 1)
+    w.overview.grid.arm(None)
+    w.overview.grid.row = None
+    assert w._current() is None
+    assert not w._zoom_acts[0].isEnabled()
+
+
+def test_sub_groups_share_a_cell_and_a_free_half_can_be_picked():
+    from octt.model import Course
+    d = demo()
+    d.courses[4] = Course(4, "Art", 1, 1, lessons=1, students=10, group="B")
+    d.placements[:] = [Placement(2, 0, 0, 2)]  # CS, group A
+    w = window(d)
+    w.overview_act.trigger()
+    g = w.overview.grid
+    g.arm(4)
+    here = [it for it in g.items(lines(g.table)[1]) if it.col == 0]
+    assert [it.lanes for it in here] == [2, 2] and here[0].lesson == (2, 0, 0) and here[1].slot == (0, 0)
+    row = next(i for i, r in enumerate(g.rows) if isinstance(r, overview.Line) and r.id == 1)
+    click(w, g._item_rect(here[1], g.head_h + row * g.row_h).center().toPoint())
+    assert Placement(4, 0, 0, 1) in d.placements
+
+
+def test_arabic_mirrors_the_week_and_survives_a_language_switch_and_a_new_document():
+    w = window(demo())
+    w.overview_act.trigger()
+    g = w.overview.grid
+    try:
+        w.set_language("ar")
+        assert g.isRightToLeft() and g._r(0, 0, 10, 10).right() == g.viewport().width()
+        pos, it = spot(w, "best")
+        assert g.item_at(pos)[1].slot == it.slot and g.col_at(pos) == it.col
+        w.overview.grab()
+        assert w.overview.text.text().startswith("\u200f")  # the Latin group name must not turn the Arabic counts around
+        assert w.in_overview and w.overview_act.isChecked()
+        w.load(Document())
+        w.overview.grab()
+        assert g.rows == [] and g.row is None
+    finally:
+        language.apply("en")
+
+
+if __name__ == "__main__":
+    import os
+    import sys
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
+    sys.stdout.flush()
+    os._exit(0)

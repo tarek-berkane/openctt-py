@@ -38,6 +38,7 @@ def _parser() -> argparse.ArgumentParser:
     a.add_argument("--header", default="#e8e8e8", help="table header colour, e.g. '#cce5ff'")
     a.add_argument("--no-colors", action="store_true", help="plain lessons, no course colours")
     a.add_argument("--no-borders", action="store_true", help="no table lines")
+    a.add_argument("--template", default="", help="HTML template file for PDF/HTML output (see octt/template.py)")
     a = s.add_parser("set", help="change soft-constraint limits (KEY=N) or weights (w.KEY=N); no pairs = list them")
     a.add_argument("file")
     a.add_argument("pairs", nargs="*")
@@ -99,7 +100,12 @@ def run(argv: list[str]) -> int:
         names = names or [k for k in reports.REPORTS if tr(k).lower().startswith(a.kind.lower())]
         if not names:
             sys.exit("unknown report. Choose from: " + ", ".join(reports.REPORTS))
-        write(reports.build(doc, names[0], a.entity), a.out,
-              Style(a.font, a.size, a.header, not a.no_colors, not a.no_borders))
+        from octt.template import TemplateError
+        try:
+            write(reports.build(doc, names[0], a.entity), a.out,
+                  Style(a.font, a.size, a.header, not a.no_colors, not a.no_borders, a.template),
+                  {"institution": doc.institution, "year": doc.year})
+        except TemplateError as e:
+            sys.exit(str(e))
         print(f"{names[0]} -> {a.out}")
     return 0

@@ -65,8 +65,8 @@ def bad_slots(doc: Document, cid: int, src: tuple[int, int] | None, room: int | 
     return out
 
 
-def placement_problems(doc: Document) -> list[str]:
-    """Every placed lesson re-checked against the hard rules, as if it were lifted and dropped again."""
+def placement_conflicts(doc: Document) -> list[tuple[Placement, str]]:
+    """(lesson, why) for every placed lesson that breaks a hard rule, re-checked as if it were lifted and dropped again."""
     saved, out, by_slot = doc.placements, [], {}
     for q in saved:
         by_slot.setdefault((q.term, q.day), []).append(q)
@@ -84,8 +84,12 @@ def placement_problems(doc: Document) -> list[str]:
                     errs.append(tr("no free room fits"))
                 elif not errs:
                     errs = [tr("room {room} no longer suitable", room=room.name)]
-            out += [tr("{course} @ {day} {term}: {why}", course=doc.courses[p.course_id].name, day=doc.days[p.day],
-                      term=doc.terms[p.term], why=e) for e in errs]
+            out += [(p, e) for e in errs]
     finally:
         doc.placements = saved
     return out
+
+
+def placement_problems(doc: Document) -> list[str]:
+    return [tr("{course} @ {day} {term}: {why}", course=doc.courses[p.course_id].name, day=doc.days[p.day],
+               term=doc.terms[p.term], why=why) for p, why in placement_conflicts(doc)]

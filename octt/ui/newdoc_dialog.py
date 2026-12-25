@@ -7,8 +7,9 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QLineEdit, QSpinBox, QTimeEdit, QVBoxLayout, QWidget)
 
 from octt import ops
-from octt.i18n import WEEK, language, t as tr
+from octt.i18n import N_, WEEK, language, menu_path, t as tr
 from octt.model import Document
+from octt.ui import theme
 
 
 
@@ -59,7 +60,8 @@ class NewDocumentDialog(QDialog):
         lay.addLayout(form)
         lay.addWidget(self.info)
         lay.addWidget(QLabel(tr("You can add teachers, rooms and courses afterwards. "
-                                "Days and periods can't be changed later yet, so check them now.")))
+                                "Days and periods can be changed later too: {where}",
+                                where=menu_path(N_("&Edit"), N_("Timetable &properties…")))))
         lay.addWidget(self.box)
         for w in (self.count, self.minutes, self.gap):
             w.valueChanged.connect(self._preview)
@@ -82,12 +84,12 @@ class NewDocumentDialog(QDialog):
         try:
             terms = self._terms()
             ok = any(cb.isChecked() for cb in self.days)
-            self.info.setStyleSheet("")
+            theme.mark(self.info, False)
             self.info.setText((tr("{first} … {last}  ({n} periods)", first=terms[0], last=terms[-1], n=len(terms)) if ok else tr("Pick at least one day.")))
-            self.info.setStyleSheet("" if ok else "color: #b00020")
+            theme.mark(self.info, not ok)
             self.box.button(QDialogButtonBox.Ok).setEnabled(ok)
         except ValueError as e:
-            self.info.setStyleSheet("color: #b00020")
+            theme.mark(self.info)
             self.info.setText(str(e))
             self.box.button(QDialogButtonBox.Ok).setEnabled(False)
 

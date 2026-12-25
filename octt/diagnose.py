@@ -7,7 +7,7 @@
 Each check is a necessary condition: lessons to place must not exceed the free slots of whoever
 has to attend them. A failed check is a proof; passing all of them proves nothing (the solver
 then reports an unsatisfiable core instead)."""
-from octt.i18n import t as tr
+from octt.i18n import iso, t as tr
 from octt.model import Document
 
 
@@ -25,7 +25,7 @@ def explain(doc: Document, units) -> list[str]:
         taken = {(p.term, p.day) for p, c in placed if c.teacher_id == tid}
         free = _free(doc, tch.blocked, taken)
         if need > free:
-            out.append(tr("{teacher}: {n} lesson(s) to place but only {k} free slot(s)", teacher=tch.name, n=need, k=free))
+            out.append(tr("{teacher}: {n} lesson(s) to place but only {k} free slot(s)", teacher=iso(tch.name), n=need, k=free))
 
     for ep in doc.eps.values():
         mine = [u for u in units if any(c.ep_id == ep.id for c in u.members)]
@@ -43,7 +43,7 @@ def explain(doc: Document, units) -> list[str]:
             free = _free(doc, block, taken)
             if need > free:
                 who = f"{ep.name} {g}".strip()
-                out.append(tr("{who}: {n} lesson(s) to place but only {k} free slot(s)", who=who, n=need, k=free))
+                out.append(tr("{who}: {n} lesson(s) to place but only {k} free slot(s)", who=iso(who), n=need, k=free))
 
     # rooms: lessons whose possible rooms are all inside a set F need room-slots of F (Hall's condition, one F per distinct fit set)
     from octt.rules.hard import fits_room

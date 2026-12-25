@@ -1,0 +1,5762 @@
+{
+ "version": 2,
+ "institution": "Université Fictive des Sciences — جامعة تجريبية",
+ "year": "2026/27",
+ "days": [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday"
+ ],
+ "terms": [
+  "08:00-08:50",
+  "09:00-09:50",
+  "10:00-10:50",
+  "11:00-11:50",
+  "12:00-12:50",
+  "13:00-13:50",
+  "14:00-14:50",
+  "15:00-15:50"
+ ],
+ "epgs": {
+  "1": {
+   "id": 1,
+   "name": "Computer Science — Year 1",
+   "blocked": []
+  },
+  "2": {
+   "id": 2,
+   "name": "Mathematics — Year 1",
+   "blocked": []
+  },
+  "3": {
+   "id": 3,
+   "name": "Physics — Year 1",
+   "blocked": []
+  },
+  "4": {
+   "id": 4,
+   "name": "Chemistry — Year 1",
+   "blocked": []
+  },
+  "5": {
+   "id": 5,
+   "name": "Biology — Year 1",
+   "blocked": []
+  },
+  "6": {
+   "id": 6,
+   "name": "Civil Engineering — Year 1",
+   "blocked": []
+  },
+  "7": {
+   "id": 7,
+   "name": "Electrical Engineering — Year 1",
+   "blocked": []
+  },
+  "8": {
+   "id": 8,
+   "name": "Mechanical Engineering — Year 1",
+   "blocked": []
+  },
+  "9": {
+   "id": 9,
+   "name": "Economics — Year 1",
+   "blocked": []
+  },
+  "10": {
+   "id": 10,
+   "name": "Management — Year 1",
+   "blocked": []
+  },
+  "11": {
+   "id": 11,
+   "name": "Law — Year 1",
+   "blocked": []
+  },
+  "12": {
+   "id": 12,
+   "name": "Medicine — Year 1",
+   "blocked": []
+  },
+  "13": {
+   "id": 13,
+   "name": "Pharmacy — Year 1",
+   "blocked": []
+  },
+  "14": {
+   "id": 14,
+   "name": "Architecture — Year 1",
+   "blocked": []
+  },
+  "15": {
+   "id": 15,
+   "name": "Arabic Literature — Year 1",
+   "blocked": []
+  },
+  "16": {
+   "id": 16,
+   "name": "French Studies — Year 1",
+   "blocked": []
+  },
+  "17": {
+   "id": 17,
+   "name": "English Studies — Year 1",
+   "blocked": []
+  },
+  "18": {
+   "id": 18,
+   "name": "History — Year 1",
+   "blocked": []
+  },
+  "19": {
+   "id": 19,
+   "name": "Geography — Year 1",
+   "blocked": []
+  },
+  "20": {
+   "id": 20,
+   "name": "Psychology — Year 1",
+   "blocked": []
+  },
+  "21": {
+   "id": 21,
+   "name": "Sociology — Year 1",
+   "blocked": []
+  },
+  "22": {
+   "id": 22,
+   "name": "Philosophy — Year 1",
+   "blocked": []
+  },
+  "23": {
+   "id": 23,
+   "name": "Agronomy — Year 1",
+   "blocked": []
+  },
+  "24": {
+   "id": 24,
+   "name": "Sports Science — Year 1",
+   "blocked": []
+  },
+  "25": {
+   "id": 25,
+   "name": "Fine Arts — Year 1",
+   "blocked": []
+  },
+  "26": {
+   "id": 26,
+   "name": "Computer Science — Year 2",
+   "blocked": []
+  },
+  "27": {
+   "id": 27,
+   "name": "Mathematics — Year 2",
+   "blocked": []
+  },
+  "28": {
+   "id": 28,
+   "name": "Physics — Year 2",
+   "blocked": []
+  },
+  "29": {
+   "id": 29,
+   "name": "Chemistry — Year 2",
+   "blocked": []
+  },
+  "30": {
+   "id": 30,
+   "name": "Biology — Year 2",
+   "blocked": []
+  },
+  "31": {
+   "id": 31,
+   "name": "Civil Engineering — Year 2",
+   "blocked": []
+  },
+  "32": {
+   "id": 32,
+   "name": "Electrical Engineering — Year 2",
+   "blocked": []
+  },
+  "33": {
+   "id": 33,
+   "name": "Mechanical Engineering — Year 2",
+   "blocked": []
+  },
+  "34": {
+   "id": 34,
+   "name": "Economics — Year 2",
+   "blocked": []
+  },
+  "35": {
+   "id": 35,
+   "name": "Management — Year 2",
+   "blocked": []
+  },
+  "36": {
+   "id": 36,
+   "name": "Law — Year 2",
+   "blocked": []
+  },
+  "37": {
+   "id": 37,
+   "name": "Medicine — Year 2",
+   "blocked": []
+  },
+  "38": {
+   "id": 38,
+   "name": "Pharmacy — Year 2",
+   "blocked": []
+  },
+  "39": {
+   "id": 39,
+   "name": "Architecture — Year 2",
+   "blocked": []
+  },
+  "40": {
+   "id": 40,
+   "name": "Arabic Literature — Year 2",
+   "blocked": []
+  },
+  "41": {
+   "id": 41,
+   "name": "French Studies — Year 2",
+   "blocked": []
+  },
+  "42": {
+   "id": 42,
+   "name": "English Studies — Year 2",
+   "blocked": []
+  },
+  "43": {
+   "id": 43,
+   "name": "History — Year 2",
+   "blocked": []
+  },
+  "44": {
+   "id": 44,
+   "name": "Geography — Year 2",
+   "blocked": []
+  },
+  "45": {
+   "id": 45,
+   "name": "Psychology — Year 2",
+   "blocked": []
+  },
+  "46": {
+   "id": 46,
+   "name": "Sociology — Year 2",
+   "blocked": []
+  },
+  "47": {
+   "id": 47,
+   "name": "Philosophy — Year 2",
+   "blocked": []
+  },
+  "48": {
+   "id": 48,
+   "name": "Agronomy — Year 2",
+   "blocked": []
+  },
+  "49": {
+   "id": 49,
+   "name": "Sports Science — Year 2",
+   "blocked": []
+  },
+  "50": {
+   "id": 50,
+   "name": "Fine Arts — Year 2",
+   "blocked": []
+  },
+  "51": {
+   "id": 51,
+   "name": "Computer Science — Year 3",
+   "blocked": []
+  },
+  "52": {
+   "id": 52,
+   "name": "Mathematics — Year 3",
+   "blocked": []
+  },
+  "53": {
+   "id": 53,
+   "name": "Physics — Year 3",
+   "blocked": []
+  },
+  "54": {
+   "id": 54,
+   "name": "Chemistry — Year 3",
+   "blocked": []
+  },
+  "55": {
+   "id": 55,
+   "name": "Biology — Year 3",
+   "blocked": []
+  },
+  "56": {
+   "id": 56,
+   "name": "Civil Engineering — Year 3",
+   "blocked": []
+  },
+  "57": {
+   "id": 57,
+   "name": "Electrical Engineering — Year 3",
+   "blocked": []
+  },
+  "58": {
+   "id": 58,
+   "name": "Mechanical Engineering — Year 3",
+   "blocked": []
+  },
+  "59": {
+   "id": 59,
+   "name": "Economics — Year 3",
+   "blocked": []
+  },
+  "60": {
+   "id": 60,
+   "name": "Management — Year 3",
+   "blocked": []
+  },
+  "61": {
+   "id": 61,
+   "name": "Law — Year 3",
+   "blocked": []
+  },
+  "62": {
+   "id": 62,
+   "name": "Medicine — Year 3",
+   "blocked": []
+  },
+  "63": {
+   "id": 63,
+   "name": "Pharmacy — Year 3",
+   "blocked": []
+  },
+  "64": {
+   "id": 64,
+   "name": "Architecture — Year 3",
+   "blocked": []
+  },
+  "65": {
+   "id": 65,
+   "name": "Arabic Literature — Year 3",
+   "blocked": []
+  },
+  "66": {
+   "id": 66,
+   "name": "French Studies — Year 3",
+   "blocked": []
+  },
+  "67": {
+   "id": 67,
+   "name": "English Studies — Year 3",
+   "blocked": []
+  },
+  "68": {
+   "id": 68,
+   "name": "History — Year 3",
+   "blocked": []
+  },
+  "69": {
+   "id": 69,
+   "name": "Geography — Year 3",
+   "blocked": []
+  },
+  "70": {
+   "id": 70,
+   "name": "Psychology — Year 3",
+   "blocked": []
+  },
+  "71": {
+   "id": 71,
+   "name": "Sociology — Year 3",
+   "blocked": []
+  },
+  "72": {
+   "id": 72,
+   "name": "Philosophy — Year 3",
+   "blocked": []
+  },
+  "73": {
+   "id": 73,
+   "name": "Agronomy — Year 3",
+   "blocked": []
+  },
+  "74": {
+   "id": 74,
+   "name": "Sports Science — Year 3",
+   "blocked": []
+  },
+  "75": {
+   "id": 75,
+   "name": "Fine Arts — Year 3",
+   "blocked": []
+  },
+  "76": {
+   "id": 76,
+   "name": "Computer Science — Year 4",
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "77": {
+   "id": 77,
+   "name": "Mathematics — Year 4",
+   "blocked": [
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  "78": {
+   "id": 78,
+   "name": "Physics — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "79": {
+   "id": 79,
+   "name": "Chemistry — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "80": {
+   "id": 80,
+   "name": "Biology — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "81": {
+   "id": 81,
+   "name": "Civil Engineering — Year 4",
+   "blocked": [
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  "82": {
+   "id": 82,
+   "name": "Electrical Engineering — Year 4",
+   "blocked": [
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  },
+  "83": {
+   "id": 83,
+   "name": "Mechanical Engineering — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "84": {
+   "id": 84,
+   "name": "Economics — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "85": {
+   "id": 85,
+   "name": "Management — Year 4",
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "86": {
+   "id": 86,
+   "name": "Law — Year 4",
+   "blocked": []
+  },
+  "87": {
+   "id": 87,
+   "name": "Medicine — Year 4",
+   "blocked": []
+  },
+  "88": {
+   "id": 88,
+   "name": "Pharmacy — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "89": {
+   "id": 89,
+   "name": "Architecture — Year 4",
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "90": {
+   "id": 90,
+   "name": "Arabic Literature — Year 4",
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "91": {
+   "id": 91,
+   "name": "French Studies — Year 4",
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "92": {
+   "id": 92,
+   "name": "English Studies — Year 4",
+   "blocked": []
+  },
+  "93": {
+   "id": 93,
+   "name": "History — Year 4",
+   "blocked": []
+  },
+  "94": {
+   "id": 94,
+   "name": "Geography — Year 4",
+   "blocked": []
+  },
+  "95": {
+   "id": 95,
+   "name": "Psychology — Year 4",
+   "blocked": []
+  },
+  "96": {
+   "id": 96,
+   "name": "Sociology — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "97": {
+   "id": 97,
+   "name": "Philosophy — Year 4",
+   "blocked": []
+  },
+  "98": {
+   "id": 98,
+   "name": "Agronomy — Year 4",
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  "99": {
+   "id": 99,
+   "name": "Sports Science — Year 4",
+   "blocked": []
+  },
+  "100": {
+   "id": 100,
+   "name": "Fine Arts — Year 4",
+   "blocked": []
+  }
+ },
+ "eps": {
+  "1": {
+   "id": 1,
+   "name": "CS1-A",
+   "epg_id": 1,
+   "blocked": [],
+   "limits": {}
+  },
+  "2": {
+   "id": 2,
+   "name": "FA3-A",
+   "epg_id": 75,
+   "blocked": [],
+   "limits": {}
+  },
+  "3": {
+   "id": 3,
+   "name": "FA4-A",
+   "epg_id": 100,
+   "blocked": [],
+   "limits": {}
+  },
+  "4": {
+   "id": 4,
+   "name": "CH1-A",
+   "epg_id": 4,
+   "blocked": [],
+   "limits": {}
+  },
+  "5": {
+   "id": 5,
+   "name": "BI1-A",
+   "epg_id": 5,
+   "blocked": [],
+   "limits": {}
+  },
+  "6": {
+   "id": 6,
+   "name": "PY3-A",
+   "epg_id": 63,
+   "blocked": [
+    [
+     1,
+     4
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "limits": {}
+  },
+  "7": {
+   "id": 7,
+   "name": "EE1-A",
+   "epg_id": 7,
+   "blocked": [],
+   "limits": {}
+  },
+  "8": {
+   "id": 8,
+   "name": "ME1-A",
+   "epg_id": 8,
+   "blocked": [
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "limits": {
+    "student_continuous": 4,
+    "student_days": 4
+   }
+  },
+  "9": {
+   "id": 9,
+   "name": "CH4-A",
+   "epg_id": 79,
+   "blocked": [],
+   "limits": {}
+  },
+  "10": {
+   "id": 10,
+   "name": "PS4-A",
+   "epg_id": 95,
+   "blocked": [],
+   "limits": {}
+  },
+  "11": {
+   "id": 11,
+   "name": "LW1-A",
+   "epg_id": 11,
+   "blocked": [],
+   "limits": {}
+  },
+  "12": {
+   "id": 12,
+   "name": "MD1-A",
+   "epg_id": 12,
+   "blocked": [],
+   "limits": {}
+  },
+  "13": {
+   "id": 13,
+   "name": "PY1-A",
+   "epg_id": 13,
+   "blocked": [],
+   "limits": {}
+  },
+  "14": {
+   "id": 14,
+   "name": "LW1-B",
+   "epg_id": 11,
+   "blocked": [],
+   "limits": {}
+  },
+  "15": {
+   "id": 15,
+   "name": "CS4-A",
+   "epg_id": 76,
+   "blocked": [],
+   "limits": {
+    "student_continuous": 4,
+    "student_days": 4
+   }
+  },
+  "16": {
+   "id": 16,
+   "name": "FR1-A",
+   "epg_id": 16,
+   "blocked": [],
+   "limits": {}
+  },
+  "17": {
+   "id": 17,
+   "name": "EN1-A",
+   "epg_id": 17,
+   "blocked": [],
+   "limits": {}
+  },
+  "18": {
+   "id": 18,
+   "name": "HI1-A",
+   "epg_id": 18,
+   "blocked": [],
+   "limits": {}
+  },
+  "19": {
+   "id": 19,
+   "name": "GE1-A",
+   "epg_id": 19,
+   "blocked": [],
+   "limits": {}
+  },
+  "20": {
+   "id": 20,
+   "name": "EE4-A",
+   "epg_id": 82,
+   "blocked": [
+    [
+     3,
+     3
+    ]
+   ],
+   "limits": {}
+  },
+  "21": {
+   "id": 21,
+   "name": "EE1-B",
+   "epg_id": 7,
+   "blocked": [
+    [
+     1,
+     2
+    ]
+   ],
+   "limits": {}
+  },
+  "22": {
+   "id": 22,
+   "name": "MA2-A",
+   "epg_id": 27,
+   "blocked": [],
+   "limits": {}
+  },
+  "23": {
+   "id": 23,
+   "name": "AG1-A",
+   "epg_id": 23,
+   "blocked": [],
+   "limits": {}
+  },
+  "24": {
+   "id": 24,
+   "name": "SP1-A",
+   "epg_id": 24,
+   "blocked": [],
+   "limits": {}
+  },
+  "25": {
+   "id": 25,
+   "name": "SO4-A",
+   "epg_id": 96,
+   "blocked": [],
+   "limits": {}
+  },
+  "26": {
+   "id": 26,
+   "name": "CS2-A",
+   "epg_id": 26,
+   "blocked": [
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "limits": {}
+  },
+  "27": {
+   "id": 27,
+   "name": "PL2-A",
+   "epg_id": 47,
+   "blocked": [],
+   "limits": {}
+  },
+  "28": {
+   "id": 28,
+   "name": "PH2-A",
+   "epg_id": 28,
+   "blocked": [],
+   "limits": {}
+  },
+  "29": {
+   "id": 29,
+   "name": "CH2-A",
+   "epg_id": 29,
+   "blocked": [],
+   "limits": {}
+  },
+  "30": {
+   "id": 30,
+   "name": "BI2-A",
+   "epg_id": 30,
+   "blocked": [],
+   "limits": {}
+  },
+  "31": {
+   "id": 31,
+   "name": "CE2-A",
+   "epg_id": 31,
+   "blocked": [],
+   "limits": {}
+  },
+  "32": {
+   "id": 32,
+   "name": "PH4-A",
+   "epg_id": 78,
+   "blocked": [],
+   "limits": {}
+  },
+  "33": {
+   "id": 33,
+   "name": "ME2-A",
+   "epg_id": 33,
+   "blocked": [],
+   "limits": {}
+  },
+  "34": {
+   "id": 34,
+   "name": "EC2-A",
+   "epg_id": 34,
+   "blocked": [],
+   "limits": {}
+  },
+  "35": {
+   "id": 35,
+   "name": "MG2-A",
+   "epg_id": 35,
+   "blocked": [],
+   "limits": {}
+  },
+  "36": {
+   "id": 36,
+   "name": "LW2-A",
+   "epg_id": 36,
+   "blocked": [],
+   "limits": {}
+  },
+  "37": {
+   "id": 37,
+   "name": "EN4-A",
+   "epg_id": 92,
+   "blocked": [],
+   "limits": {}
+  },
+  "38": {
+   "id": 38,
+   "name": "PY2-A",
+   "epg_id": 38,
+   "blocked": [],
+   "limits": {}
+  },
+  "39": {
+   "id": 39,
+   "name": "AR2-A",
+   "epg_id": 39,
+   "blocked": [],
+   "limits": {}
+  },
+  "40": {
+   "id": 40,
+   "name": "AL2-A",
+   "epg_id": 40,
+   "blocked": [],
+   "limits": {
+    "student_continuous": 4,
+    "student_days": 4
+   }
+  },
+  "41": {
+   "id": 41,
+   "name": "FR2-A",
+   "epg_id": 41,
+   "blocked": [],
+   "limits": {}
+  },
+  "42": {
+   "id": 42,
+   "name": "EN2-A",
+   "epg_id": 42,
+   "blocked": [],
+   "limits": {}
+  },
+  "43": {
+   "id": 43,
+   "name": "HI4-A",
+   "epg_id": 93,
+   "blocked": [],
+   "limits": {}
+  },
+  "44": {
+   "id": 44,
+   "name": "FA1-A",
+   "epg_id": 25,
+   "blocked": [
+    [
+     4,
+     4
+    ]
+   ],
+   "limits": {}
+  },
+  "45": {
+   "id": 45,
+   "name": "PS2-A",
+   "epg_id": 45,
+   "blocked": [],
+   "limits": {}
+  },
+  "46": {
+   "id": 46,
+   "name": "PS4-B",
+   "epg_id": 95,
+   "blocked": [],
+   "limits": {}
+  },
+  "47": {
+   "id": 47,
+   "name": "PL2-B",
+   "epg_id": 47,
+   "blocked": [],
+   "limits": {}
+  },
+  "48": {
+   "id": 48,
+   "name": "AG2-A",
+   "epg_id": 48,
+   "blocked": [],
+   "limits": {}
+  },
+  "49": {
+   "id": 49,
+   "name": "SP2-A",
+   "epg_id": 49,
+   "blocked": [],
+   "limits": {}
+  },
+  "50": {
+   "id": 50,
+   "name": "GE1-B",
+   "epg_id": 19,
+   "blocked": [],
+   "limits": {}
+  },
+  "51": {
+   "id": 51,
+   "name": "PY4-A",
+   "epg_id": 88,
+   "blocked": [],
+   "limits": {}
+  },
+  "52": {
+   "id": 52,
+   "name": "MA3-A",
+   "epg_id": 52,
+   "blocked": [
+    [
+     4,
+     0
+    ]
+   ],
+   "limits": {}
+  },
+  "53": {
+   "id": 53,
+   "name": "PH3-A",
+   "epg_id": 53,
+   "blocked": [
+    [
+     7,
+     2
+    ]
+   ],
+   "limits": {}
+  },
+  "54": {
+   "id": 54,
+   "name": "CH3-A",
+   "epg_id": 54,
+   "blocked": [],
+   "limits": {}
+  },
+  "55": {
+   "id": 55,
+   "name": "BI3-A",
+   "epg_id": 55,
+   "blocked": [],
+   "limits": {}
+  },
+  "56": {
+   "id": 56,
+   "name": "CE3-A",
+   "epg_id": 56,
+   "blocked": [],
+   "limits": {}
+  },
+  "57": {
+   "id": 57,
+   "name": "ME3-A",
+   "epg_id": 58,
+   "blocked": [],
+   "limits": {}
+  },
+  "58": {
+   "id": 58,
+   "name": "LW4-A",
+   "epg_id": 86,
+   "blocked": [],
+   "limits": {}
+  },
+  "59": {
+   "id": 59,
+   "name": "FR1-B",
+   "epg_id": 16,
+   "blocked": [],
+   "limits": {}
+  },
+  "60": {
+   "id": 60,
+   "name": "ME2-B",
+   "epg_id": 33,
+   "blocked": [],
+   "limits": {}
+  },
+  "61": {
+   "id": 61,
+   "name": "LW3-A",
+   "epg_id": 61,
+   "blocked": [],
+   "limits": {}
+  },
+  "62": {
+   "id": 62,
+   "name": "MD3-A",
+   "epg_id": 62,
+   "blocked": [],
+   "limits": {}
+  },
+  "63": {
+   "id": 63,
+   "name": "PY3-B",
+   "epg_id": 63,
+   "blocked": [],
+   "limits": {}
+  },
+  "64": {
+   "id": 64,
+   "name": "PL2-C",
+   "epg_id": 47,
+   "blocked": [],
+   "limits": {}
+  },
+  "65": {
+   "id": 65,
+   "name": "AL3-A",
+   "epg_id": 65,
+   "blocked": [],
+   "limits": {}
+  },
+  "66": {
+   "id": 66,
+   "name": "FR3-A",
+   "epg_id": 66,
+   "blocked": [],
+   "limits": {}
+  },
+  "67": {
+   "id": 67,
+   "name": "AR1-A",
+   "epg_id": 14,
+   "blocked": [],
+   "limits": {
+    "student_start": 2
+   }
+  },
+  "68": {
+   "id": 68,
+   "name": "EN1-B",
+   "epg_id": 17,
+   "blocked": [],
+   "limits": {}
+  },
+  "69": {
+   "id": 69,
+   "name": "GE3-A",
+   "epg_id": 69,
+   "blocked": [],
+   "limits": {}
+  },
+  "70": {
+   "id": 70,
+   "name": "PS3-A",
+   "epg_id": 70,
+   "blocked": [],
+   "limits": {
+    "student_start": 2
+   }
+  },
+  "71": {
+   "id": 71,
+   "name": "SO3-A",
+   "epg_id": 71,
+   "blocked": [],
+   "limits": {
+    "student_daily": 5
+   }
+  },
+  "72": {
+   "id": 72,
+   "name": "PL3-A",
+   "epg_id": 72,
+   "blocked": [],
+   "limits": {}
+  },
+  "73": {
+   "id": 73,
+   "name": "FR1-C",
+   "epg_id": 16,
+   "blocked": [
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "limits": {}
+  },
+  "74": {
+   "id": 74,
+   "name": "SP1-B",
+   "epg_id": 24,
+   "blocked": [],
+   "limits": {}
+  },
+  "75": {
+   "id": 75,
+   "name": "FA3-B",
+   "epg_id": 75,
+   "blocked": [],
+   "limits": {}
+  },
+  "76": {
+   "id": 76,
+   "name": "PS2-B",
+   "epg_id": 45,
+   "blocked": [],
+   "limits": {
+    "student_daily": 5
+   }
+  },
+  "77": {
+   "id": 77,
+   "name": "MA4-A",
+   "epg_id": 77,
+   "blocked": [],
+   "limits": {}
+  },
+  "78": {
+   "id": 78,
+   "name": "ME3-B",
+   "epg_id": 58,
+   "blocked": [],
+   "limits": {}
+  },
+  "79": {
+   "id": 79,
+   "name": "CH4-B",
+   "epg_id": 79,
+   "blocked": [],
+   "limits": {}
+  },
+  "80": {
+   "id": 80,
+   "name": "BI4-A",
+   "epg_id": 80,
+   "blocked": [],
+   "limits": {}
+  },
+  "81": {
+   "id": 81,
+   "name": "CE4-A",
+   "epg_id": 81,
+   "blocked": [],
+   "limits": {}
+  },
+  "82": {
+   "id": 82,
+   "name": "EE4-B",
+   "epg_id": 82,
+   "blocked": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     4,
+     3
+    ]
+   ],
+   "limits": {}
+  },
+  "83": {
+   "id": 83,
+   "name": "ME4-A",
+   "epg_id": 83,
+   "blocked": [],
+   "limits": {}
+  },
+  "84": {
+   "id": 84,
+   "name": "SP1-C",
+   "epg_id": 24,
+   "blocked": [],
+   "limits": {
+    "student_gaps": 1
+   }
+  },
+  "85": {
+   "id": 85,
+   "name": "MG4-A",
+   "epg_id": 85,
+   "blocked": [],
+   "limits": {
+    "student_gaps": 1
+   }
+  },
+  "86": {
+   "id": 86,
+   "name": "SP1-D",
+   "epg_id": 24,
+   "blocked": [],
+   "limits": {
+    "student_gaps": 1
+   }
+  },
+  "87": {
+   "id": 87,
+   "name": "MD4-A",
+   "epg_id": 87,
+   "blocked": [],
+   "limits": {}
+  },
+  "88": {
+   "id": 88,
+   "name": "MD1-B",
+   "epg_id": 12,
+   "blocked": [],
+   "limits": {
+    "student_daily": 5
+   }
+  },
+  "89": {
+   "id": 89,
+   "name": "CE4-B",
+   "epg_id": 81,
+   "blocked": [],
+   "limits": {}
+  },
+  "90": {
+   "id": 90,
+   "name": "AL4-A",
+   "epg_id": 90,
+   "blocked": [],
+   "limits": {}
+  },
+  "91": {
+   "id": 91,
+   "name": "FR4-A",
+   "epg_id": 91,
+   "blocked": [],
+   "limits": {}
+  },
+  "92": {
+   "id": 92,
+   "name": "EN4-B",
+   "epg_id": 92,
+   "blocked": [],
+   "limits": {}
+  },
+  "93": {
+   "id": 93,
+   "name": "EN4-C",
+   "epg_id": 92,
+   "blocked": [],
+   "limits": {}
+  },
+  "94": {
+   "id": 94,
+   "name": "GE4-A",
+   "epg_id": 94,
+   "blocked": [],
+   "limits": {}
+  },
+  "95": {
+   "id": 95,
+   "name": "PS4-C",
+   "epg_id": 95,
+   "blocked": [],
+   "limits": {}
+  },
+  "96": {
+   "id": 96,
+   "name": "SO4-B",
+   "epg_id": 96,
+   "blocked": [],
+   "limits": {
+    "student_start": 2
+   }
+  },
+  "97": {
+   "id": 97,
+   "name": "PL4-A",
+   "epg_id": 97,
+   "blocked": [],
+   "limits": {}
+  },
+  "98": {
+   "id": 98,
+   "name": "PH1-A",
+   "epg_id": 3,
+   "blocked": [],
+   "limits": {}
+  },
+  "99": {
+   "id": 99,
+   "name": "EC3-A",
+   "epg_id": 59,
+   "blocked": [],
+   "limits": {}
+  },
+  "100": {
+   "id": 100,
+   "name": "FA4-B",
+   "epg_id": 100,
+   "blocked": [],
+   "limits": {}
+  }
+ },
+ "teachers": {
+  "1": {
+   "id": 1,
+   "name": "أحمد بن يوسف",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "2": {
+   "id": 2,
+   "name": "مريم العلوي",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "3": {
+   "id": 3,
+   "name": "خالد منصور",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "4": {
+   "id": 4,
+   "name": "سارة حداد",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "5": {
+   "id": 5,
+   "name": "يوسف قاسمي",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "6": {
+   "id": 6,
+   "name": "ليلى بوزيد",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "7": {
+   "id": 7,
+   "name": "عمر الفاسي",
+   "blocked": [],
+   "allowed_rooms": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "limits": {}
+  },
+  "8": {
+   "id": 8,
+   "name": "نور الهدى سعدي",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "9": {
+   "id": 9,
+   "name": "إبراهيم زروقي",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "10": {
+   "id": 10,
+   "name": "هدى بلقاسم",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "11": {
+   "id": 11,
+   "name": "Olivier Toumi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "12": {
+   "id": 12,
+   "name": "Margaux Johnson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_daily": 6,
+    "teacher_continuous": 3
+   }
+  },
+  "13": {
+   "id": 13,
+   "name": "David Brown",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "14": {
+   "id": 14,
+   "name": "Walid Wilson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "15": {
+   "id": 15,
+   "name": "Benoît Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "16": {
+   "id": 16,
+   "name": "Émilie Moreau",
+   "blocked": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "17": {
+   "id": 17,
+   "name": "Margaux Zerrouki",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "18": {
+   "id": 18,
+   "name": "Omar Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "19": {
+   "id": 19,
+   "name": "Céline Dubois",
+   "blocked": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "20": {
+   "id": 20,
+   "name": "Benoît Taylor",
+   "blocked": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "21": {
+   "id": 21,
+   "name": "Chloé Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "22": {
+   "id": 22,
+   "name": "Céline Saidi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_continuous": 2
+   }
+  },
+  "23": {
+   "id": 23,
+   "name": "Hannah Johnson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "24": {
+   "id": 24,
+   "name": "Céline Belkacem",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "25": {
+   "id": 25,
+   "name": "Chloé Evans",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "26": {
+   "id": 26,
+   "name": "Grace Faure",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "27": {
+   "id": 27,
+   "name": "Émilie Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "28": {
+   "id": 28,
+   "name": "Zineb Taylor",
+   "blocked": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "29": {
+   "id": 29,
+   "name": "Yacine Walker",
+   "blocked": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "30": {
+   "id": 30,
+   "name": "Fatima Moreau",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "31": {
+   "id": 31,
+   "name": "Sofiane Johnson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "32": {
+   "id": 32,
+   "name": "Céline Haddad",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "33": {
+   "id": 33,
+   "name": "Sarah Brown",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "34": {
+   "id": 34,
+   "name": "Hélène Faure",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "35": {
+   "id": 35,
+   "name": "James Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "36": {
+   "id": 36,
+   "name": "Sarah Walker",
+   "blocked": [
+    [
+     3,
+     3
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "37": {
+   "id": 37,
+   "name": "Sofiane Brahimi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "38": {
+   "id": 38,
+   "name": "Michael Toumi",
+   "blocked": [
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "39": {
+   "id": 39,
+   "name": "Bilal Saidi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "40": {
+   "id": 40,
+   "name": "Hélène Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "41": {
+   "id": 41,
+   "name": "Karim Khelifi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "42": {
+   "id": 42,
+   "name": "David Lefèvre",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "43": {
+   "id": 43,
+   "name": "Bilal Lambert",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "44": {
+   "id": 44,
+   "name": "Margaux Mercier",
+   "blocked": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "45": {
+   "id": 45,
+   "name": "Imane Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "46": {
+   "id": 46,
+   "name": "Bilal Belkacem",
+   "blocked": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "47": {
+   "id": 47,
+   "name": "Fatima Brahimi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "48": {
+   "id": 48,
+   "name": "Mehdi Smith",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "49": {
+   "id": 49,
+   "name": "Hannah Brown",
+   "blocked": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "50": {
+   "id": 50,
+   "name": "Amina Toumi",
+   "blocked": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "51": {
+   "id": 51,
+   "name": "Olivier Belkacem",
+   "blocked": [
+    [
+     3,
+     1
+    ],
+    [
+     7,
+     2
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "52": {
+   "id": 52,
+   "name": "Théo Haddad",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "53": {
+   "id": 53,
+   "name": "Imane Belkacem",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "54": {
+   "id": 54,
+   "name": "Nadia Zerrouki",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "55": {
+   "id": 55,
+   "name": "Omar Faure",
+   "blocked": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "56": {
+   "id": 56,
+   "name": "Chloé Girard",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "57": {
+   "id": 57,
+   "name": "Sofiane Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "58": {
+   "id": 58,
+   "name": "Sofiane Belkacem",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "59": {
+   "id": 59,
+   "name": "Grace Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "60": {
+   "id": 60,
+   "name": "Théo Saidi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "61": {
+   "id": 61,
+   "name": "Imane Mercier",
+   "blocked": [
+    [
+     0,
+     3
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "62": {
+   "id": 62,
+   "name": "Fatima Zerrouki",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_continuous": 2
+   }
+  },
+  "63": {
+   "id": 63,
+   "name": "Grace Zerrouki",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "64": {
+   "id": 64,
+   "name": "Laura Faure",
+   "blocked": [],
+   "allowed_rooms": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "limits": {}
+  },
+  "65": {
+   "id": 65,
+   "name": "Rachid Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "66": {
+   "id": 66,
+   "name": "James Belkacem",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_continuous": 2
+   }
+  },
+  "67": {
+   "id": 67,
+   "name": "Zineb Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_daily": 3
+   }
+  },
+  "68": {
+   "id": 68,
+   "name": "Yacine Smith",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "69": {
+   "id": 69,
+   "name": "David Wilson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "70": {
+   "id": 70,
+   "name": "Omar Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "71": {
+   "id": 71,
+   "name": "Théo Toumi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_daily": 6,
+    "teacher_continuous": 3
+   }
+  },
+  "72": {
+   "id": 72,
+   "name": "Émilie Rousseau",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "73": {
+   "id": 73,
+   "name": "Émilie Haddad",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "74": {
+   "id": 74,
+   "name": "Daniel Evans",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "75": {
+   "id": 75,
+   "name": "Jérôme Mercier",
+   "blocked": [],
+   "allowed_rooms": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "limits": {}
+  },
+  "76": {
+   "id": 76,
+   "name": "Nadia Toumi",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "77": {
+   "id": 77,
+   "name": "Émilie Evans",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "78": {
+   "id": 78,
+   "name": "Michael Girard",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "79": {
+   "id": 79,
+   "name": "Émilie Benali",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "80": {
+   "id": 80,
+   "name": "Emily Boudiaf",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "81": {
+   "id": 81,
+   "name": "Mehdi Dubois",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "82": {
+   "id": 82,
+   "name": "Karim Wilson",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "83": {
+   "id": 83,
+   "name": "Sofiane Mercier",
+   "blocked": [],
+   "allowed_rooms": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "limits": {}
+  },
+  "84": {
+   "id": 84,
+   "name": "Théo Boudiaf",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "85": {
+   "id": 85,
+   "name": "François Girard",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_daily": 6,
+    "teacher_continuous": 3
+   }
+  },
+  "86": {
+   "id": 86,
+   "name": "Leïla Girard",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {
+    "teacher_continuous": 2
+   }
+  },
+  "87": {
+   "id": 87,
+   "name": "Bilal Rousseau",
+   "blocked": [
+    [
+     3,
+     3
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "88": {
+   "id": 88,
+   "name": "Théo Walker",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "89": {
+   "id": 89,
+   "name": "Robert Moreau",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "90": {
+   "id": 90,
+   "name": "Karim Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "91": {
+   "id": 91,
+   "name": "Hannah Clarke",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "92": {
+   "id": 92,
+   "name": "Olivier Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "93": {
+   "id": 93,
+   "name": "Mehdi Brown",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "94": {
+   "id": 94,
+   "name": "Daniel Walker",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "95": {
+   "id": 95,
+   "name": "Mehdi Faure",
+   "blocked": [
+    [
+     6,
+     0
+    ]
+   ],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "96": {
+   "id": 96,
+   "name": "Bilal Brown",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "97": {
+   "id": 97,
+   "name": "Théo Taylor",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "98": {
+   "id": 98,
+   "name": "Daniel Lambert",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "99": {
+   "id": 99,
+   "name": "Grace Mercier",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  },
+  "100": {
+   "id": 100,
+   "name": "François Dubois",
+   "blocked": [],
+   "allowed_rooms": null,
+   "limits": {}
+  }
+ },
+ "rooms": {
+  "1": {
+   "id": 1,
+   "name": "Amphi 1",
+   "capacity": 241,
+   "blocked": []
+  },
+  "2": {
+   "id": 2,
+   "name": "Amphi 2",
+   "capacity": 139,
+   "blocked": []
+  },
+  "3": {
+   "id": 3,
+   "name": "Amphi 3",
+   "capacity": 180,
+   "blocked": []
+  },
+  "4": {
+   "id": 4,
+   "name": "Amphi 4",
+   "capacity": 172,
+   "blocked": []
+  },
+  "5": {
+   "id": 5,
+   "name": "Amphi 5",
+   "capacity": 286,
+   "blocked": []
+  },
+  "6": {
+   "id": 6,
+   "name": "Amphi 6",
+   "capacity": 246,
+   "blocked": []
+  },
+  "7": {
+   "id": 7,
+   "name": "Amphi 7",
+   "capacity": 139,
+   "blocked": []
+  },
+  "8": {
+   "id": 8,
+   "name": "Amphi 8",
+   "capacity": 295,
+   "blocked": []
+  },
+  "9": {
+   "id": 9,
+   "name": "Gym 1",
+   "capacity": 61,
+   "blocked": []
+  },
+  "10": {
+   "id": 10,
+   "name": "Gym 2",
+   "capacity": 80,
+   "blocked": []
+  },
+  "11": {
+   "id": 11,
+   "name": "Gym 3",
+   "capacity": 79,
+   "blocked": []
+  },
+  "12": {
+   "id": 12,
+   "name": "Gym 4",
+   "capacity": 68,
+   "blocked": []
+  },
+  "13": {
+   "id": 13,
+   "name": "Lab 1",
+   "capacity": 27,
+   "blocked": []
+  },
+  "14": {
+   "id": 14,
+   "name": "Lab 2",
+   "capacity": 25,
+   "blocked": []
+  },
+  "15": {
+   "id": 15,
+   "name": "Lab 3",
+   "capacity": 23,
+   "blocked": []
+  },
+  "16": {
+   "id": 16,
+   "name": "Lab 4",
+   "capacity": 20,
+   "blocked": []
+  },
+  "17": {
+   "id": 17,
+   "name": "Lab 5",
+   "capacity": 17,
+   "blocked": []
+  },
+  "18": {
+   "id": 18,
+   "name": "Lab 6",
+   "capacity": 26,
+   "blocked": []
+  },
+  "19": {
+   "id": 19,
+   "name": "Lab 7",
+   "capacity": 27,
+   "blocked": []
+  },
+  "20": {
+   "id": 20,
+   "name": "Lab 8",
+   "capacity": 23,
+   "blocked": []
+  },
+  "21": {
+   "id": 21,
+   "name": "Lab 9",
+   "capacity": 28,
+   "blocked": []
+  },
+  "22": {
+   "id": 22,
+   "name": "Lab 10",
+   "capacity": 30,
+   "blocked": []
+  },
+  "23": {
+   "id": 23,
+   "name": "Lab 11",
+   "capacity": 20,
+   "blocked": []
+  },
+  "24": {
+   "id": 24,
+   "name": "Lab 12",
+   "capacity": 30,
+   "blocked": []
+  },
+  "25": {
+   "id": 25,
+   "name": "Computer lab 1",
+   "capacity": 24,
+   "blocked": []
+  },
+  "26": {
+   "id": 26,
+   "name": "Computer lab 2",
+   "capacity": 28,
+   "blocked": []
+  },
+  "27": {
+   "id": 27,
+   "name": "Computer lab 3",
+   "capacity": 27,
+   "blocked": []
+  },
+  "28": {
+   "id": 28,
+   "name": "Computer lab 4",
+   "capacity": 26,
+   "blocked": []
+  },
+  "29": {
+   "id": 29,
+   "name": "Computer lab 5",
+   "capacity": 23,
+   "blocked": []
+  },
+  "30": {
+   "id": 30,
+   "name": "Computer lab 6",
+   "capacity": 21,
+   "blocked": []
+  },
+  "31": {
+   "id": 31,
+   "name": "Studio 1",
+   "capacity": 28,
+   "blocked": []
+  },
+  "32": {
+   "id": 32,
+   "name": "Studio 2",
+   "capacity": 25,
+   "blocked": []
+  },
+  "33": {
+   "id": 33,
+   "name": "Studio 3",
+   "capacity": 30,
+   "blocked": []
+  },
+  "34": {
+   "id": 34,
+   "name": "Studio 4",
+   "capacity": 21,
+   "blocked": []
+  },
+  "35": {
+   "id": 35,
+   "name": "B101",
+   "capacity": 44,
+   "blocked": []
+  },
+  "36": {
+   "id": 36,
+   "name": "C102",
+   "capacity": 61,
+   "blocked": []
+  },
+  "37": {
+   "id": 37,
+   "name": "A103",
+   "capacity": 40,
+   "blocked": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  "38": {
+   "id": 38,
+   "name": "B104",
+   "capacity": 58,
+   "blocked": []
+  },
+  "39": {
+   "id": 39,
+   "name": "C105",
+   "capacity": 39,
+   "blocked": []
+  },
+  "40": {
+   "id": 40,
+   "name": "A106",
+   "capacity": 54,
+   "blocked": []
+  },
+  "41": {
+   "id": 41,
+   "name": "B107",
+   "capacity": 51,
+   "blocked": [
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ]
+   ]
+  },
+  "42": {
+   "id": 42,
+   "name": "C108",
+   "capacity": 55,
+   "blocked": []
+  },
+  "43": {
+   "id": 43,
+   "name": "A109",
+   "capacity": 42,
+   "blocked": []
+  },
+  "44": {
+   "id": 44,
+   "name": "B110",
+   "capacity": 48,
+   "blocked": []
+  },
+  "45": {
+   "id": 45,
+   "name": "C111",
+   "capacity": 34,
+   "blocked": []
+  },
+  "46": {
+   "id": 46,
+   "name": "A112",
+   "capacity": 34,
+   "blocked": []
+  },
+  "47": {
+   "id": 47,
+   "name": "B113",
+   "capacity": 57,
+   "blocked": []
+  },
+  "48": {
+   "id": 48,
+   "name": "C114",
+   "capacity": 33,
+   "blocked": []
+  },
+  "49": {
+   "id": 49,
+   "name": "A115",
+   "capacity": 33,
+   "blocked": []
+  },
+  "50": {
+   "id": 50,
+   "name": "B116",
+   "capacity": 48,
+   "blocked": []
+  },
+  "51": {
+   "id": 51,
+   "name": "C117",
+   "capacity": 39,
+   "blocked": []
+  },
+  "52": {
+   "id": 52,
+   "name": "A118",
+   "capacity": 47,
+   "blocked": []
+  },
+  "53": {
+   "id": 53,
+   "name": "B119",
+   "capacity": 50,
+   "blocked": []
+  },
+  "54": {
+   "id": 54,
+   "name": "C120",
+   "capacity": 53,
+   "blocked": []
+  },
+  "55": {
+   "id": 55,
+   "name": "A121",
+   "capacity": 57,
+   "blocked": []
+  },
+  "56": {
+   "id": 56,
+   "name": "B122",
+   "capacity": 55,
+   "blocked": []
+  },
+  "57": {
+   "id": 57,
+   "name": "C123",
+   "capacity": 65,
+   "blocked": []
+  },
+  "58": {
+   "id": 58,
+   "name": "A124",
+   "capacity": 35,
+   "blocked": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  "59": {
+   "id": 59,
+   "name": "B125",
+   "capacity": 58,
+   "blocked": []
+  },
+  "60": {
+   "id": 60,
+   "name": "C126",
+   "capacity": 38,
+   "blocked": []
+  },
+  "61": {
+   "id": 61,
+   "name": "A127",
+   "capacity": 48,
+   "blocked": []
+  },
+  "62": {
+   "id": 62,
+   "name": "B128",
+   "capacity": 65,
+   "blocked": []
+  },
+  "63": {
+   "id": 63,
+   "name": "C129",
+   "capacity": 60,
+   "blocked": []
+  },
+  "64": {
+   "id": 64,
+   "name": "A130",
+   "capacity": 48,
+   "blocked": []
+  },
+  "65": {
+   "id": 65,
+   "name": "B131",
+   "capacity": 46,
+   "blocked": []
+  },
+  "66": {
+   "id": 66,
+   "name": "C132",
+   "capacity": 45,
+   "blocked": []
+  },
+  "67": {
+   "id": 67,
+   "name": "A133",
+   "capacity": 65,
+   "blocked": []
+  },
+  "68": {
+   "id": 68,
+   "name": "B134",
+   "capacity": 37,
+   "blocked": []
+  },
+  "69": {
+   "id": 69,
+   "name": "C135",
+   "capacity": 40,
+   "blocked": []
+  },
+  "70": {
+   "id": 70,
+   "name": "A136",
+   "capacity": 62,
+   "blocked": []
+  },
+  "71": {
+   "id": 71,
+   "name": "B137",
+   "capacity": 61,
+   "blocked": []
+  },
+  "72": {
+   "id": 72,
+   "name": "C138",
+   "capacity": 58,
+   "blocked": []
+  },
+  "73": {
+   "id": 73,
+   "name": "A139",
+   "capacity": 58,
+   "blocked": []
+  },
+  "74": {
+   "id": 74,
+   "name": "B140",
+   "capacity": 65,
+   "blocked": []
+  },
+  "75": {
+   "id": 75,
+   "name": "C141",
+   "capacity": 35,
+   "blocked": []
+  },
+  "76": {
+   "id": 76,
+   "name": "A142",
+   "capacity": 65,
+   "blocked": []
+  },
+  "77": {
+   "id": 77,
+   "name": "B143",
+   "capacity": 45,
+   "blocked": []
+  },
+  "78": {
+   "id": 78,
+   "name": "C144",
+   "capacity": 42,
+   "blocked": []
+  },
+  "79": {
+   "id": 79,
+   "name": "A145",
+   "capacity": 56,
+   "blocked": []
+  },
+  "80": {
+   "id": 80,
+   "name": "B146",
+   "capacity": 63,
+   "blocked": []
+  },
+  "81": {
+   "id": 81,
+   "name": "C147",
+   "capacity": 47,
+   "blocked": []
+  },
+  "82": {
+   "id": 82,
+   "name": "A148",
+   "capacity": 33,
+   "blocked": []
+  },
+  "83": {
+   "id": 83,
+   "name": "B149",
+   "capacity": 53,
+   "blocked": []
+  },
+  "84": {
+   "id": 84,
+   "name": "C150",
+   "capacity": 62,
+   "blocked": []
+  },
+  "85": {
+   "id": 85,
+   "name": "A151",
+   "capacity": 43,
+   "blocked": []
+  },
+  "86": {
+   "id": 86,
+   "name": "B152",
+   "capacity": 45,
+   "blocked": []
+  },
+  "87": {
+   "id": 87,
+   "name": "C153",
+   "capacity": 58,
+   "blocked": []
+  },
+  "88": {
+   "id": 88,
+   "name": "A154",
+   "capacity": 49,
+   "blocked": []
+  },
+  "89": {
+   "id": 89,
+   "name": "B155",
+   "capacity": 31,
+   "blocked": []
+  },
+  "90": {
+   "id": 90,
+   "name": "C156",
+   "capacity": 57,
+   "blocked": []
+  },
+  "91": {
+   "id": 91,
+   "name": "A157",
+   "capacity": 60,
+   "blocked": []
+  },
+  "92": {
+   "id": 92,
+   "name": "B158",
+   "capacity": 61,
+   "blocked": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ]
+   ]
+  },
+  "93": {
+   "id": 93,
+   "name": "C159",
+   "capacity": 63,
+   "blocked": []
+  },
+  "94": {
+   "id": 94,
+   "name": "A160",
+   "capacity": 58,
+   "blocked": []
+  },
+  "95": {
+   "id": 95,
+   "name": "B161",
+   "capacity": 36,
+   "blocked": []
+  },
+  "96": {
+   "id": 96,
+   "name": "C162",
+   "capacity": 39,
+   "blocked": []
+  },
+  "97": {
+   "id": 97,
+   "name": "A163",
+   "capacity": 36,
+   "blocked": []
+  },
+  "98": {
+   "id": 98,
+   "name": "B164",
+   "capacity": 59,
+   "blocked": []
+  },
+  "99": {
+   "id": 99,
+   "name": "C165",
+   "capacity": 32,
+   "blocked": [
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ]
+  },
+  "100": {
+   "id": 100,
+   "name": "A166",
+   "capacity": 44,
+   "blocked": []
+  }
+ },
+ "courses": {
+  "1": {
+   "id": 1,
+   "name": "Drawing",
+   "ep_id": 2,
+   "teacher_id": 19,
+   "lessons": 2,
+   "students": 47,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    2
+   ],
+   "blocks": null
+  },
+  "2": {
+   "id": 2,
+   "name": "Drawing",
+   "ep_id": 75,
+   "teacher_id": 19,
+   "lessons": 2,
+   "students": 31,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    1
+   ],
+   "blocks": null
+  },
+  "3": {
+   "id": 3,
+   "name": "Painting",
+   "ep_id": 3,
+   "teacher_id": 20,
+   "lessons": 3,
+   "students": 33,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    4
+   ],
+   "blocks": null
+  },
+  "4": {
+   "id": 4,
+   "name": "Painting",
+   "ep_id": 100,
+   "teacher_id": 20,
+   "lessons": 3,
+   "students": 60,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    3
+   ],
+   "blocks": null
+  },
+  "5": {
+   "id": 5,
+   "name": "Pharmacognosy",
+   "ep_id": 6,
+   "teacher_id": 84,
+   "lessons": 3,
+   "students": 44,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    6
+   ],
+   "blocks": null
+  },
+  "6": {
+   "id": 6,
+   "name": "Pharmacognosy",
+   "ep_id": 63,
+   "teacher_id": 84,
+   "lessons": 3,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    5
+   ],
+   "blocks": null
+  },
+  "7": {
+   "id": 7,
+   "name": "Electronics",
+   "ep_id": 7,
+   "teacher_id": 29,
+   "lessons": 2,
+   "students": 22,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    8
+   ],
+   "blocks": null
+  },
+  "8": {
+   "id": 8,
+   "name": "Electronics",
+   "ep_id": 21,
+   "teacher_id": 29,
+   "lessons": 2,
+   "students": 24,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    7
+   ],
+   "blocks": null
+  },
+  "9": {
+   "id": 9,
+   "name": "Organic Chemistry",
+   "ep_id": 9,
+   "teacher_id": 70,
+   "lessons": 3,
+   "students": 25,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    10
+   ],
+   "blocks": null
+  },
+  "10": {
+   "id": 10,
+   "name": "Organic Chemistry",
+   "ep_id": 79,
+   "teacher_id": 70,
+   "lessons": 3,
+   "students": 52,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    9
+   ],
+   "blocks": null
+  },
+  "11": {
+   "id": 11,
+   "name": "Cognitive Psychology",
+   "ep_id": 10,
+   "teacher_id": 26,
+   "lessons": 3,
+   "students": 33,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    12
+   ],
+   "blocks": null
+  },
+  "12": {
+   "id": 12,
+   "name": "Cognitive Psychology",
+   "ep_id": 46,
+   "teacher_id": 26,
+   "lessons": 3,
+   "students": 40,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    11
+   ],
+   "blocks": null
+  },
+  "13": {
+   "id": 13,
+   "name": "Civil Law",
+   "ep_id": 11,
+   "teacher_id": 2,
+   "lessons": 3,
+   "students": 28,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    14
+   ],
+   "blocks": null
+  },
+  "14": {
+   "id": 14,
+   "name": "Civil Law",
+   "ep_id": 14,
+   "teacher_id": 2,
+   "lessons": 3,
+   "students": 29,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    13
+   ],
+   "blocks": null
+  },
+  "15": {
+   "id": 15,
+   "name": "Pathology",
+   "ep_id": 12,
+   "teacher_id": 91,
+   "lessons": 2,
+   "students": 45,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    16
+   ],
+   "blocks": null
+  },
+  "16": {
+   "id": 16,
+   "name": "Pathology",
+   "ep_id": 88,
+   "teacher_id": 91,
+   "lessons": 2,
+   "students": 27,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [
+    15
+   ],
+   "blocks": null
+  },
+  "17": {
+   "id": 17,
+   "name": "Organic Chemistry",
+   "ep_id": 29,
+   "teacher_id": 58,
+   "lessons": 2,
+   "students": 15,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "18": {
+   "id": 18,
+   "name": "Organic Chemistry",
+   "ep_id": 29,
+   "teacher_id": 14,
+   "lessons": 2,
+   "students": 15,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "19": {
+   "id": 19,
+   "name": "Databases",
+   "ep_id": 15,
+   "teacher_id": 94,
+   "lessons": 2,
+   "students": 14,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "20": {
+   "id": 20,
+   "name": "Databases",
+   "ep_id": 15,
+   "teacher_id": 43,
+   "lessons": 2,
+   "students": 14,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "21": {
+   "id": 21,
+   "name": "Galenics",
+   "ep_id": 63,
+   "teacher_id": 50,
+   "lessons": 2,
+   "students": 19,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "22": {
+   "id": 22,
+   "name": "Galenics",
+   "ep_id": 63,
+   "teacher_id": 39,
+   "lessons": 2,
+   "students": 19,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "23": {
+   "id": 23,
+   "name": "Histology",
+   "ep_id": 87,
+   "teacher_id": 33,
+   "lessons": 2,
+   "students": 15,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "24": {
+   "id": 24,
+   "name": "Histology",
+   "ep_id": 87,
+   "teacher_id": 5,
+   "lessons": 2,
+   "students": 15,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "25": {
+   "id": 25,
+   "name": "CAD",
+   "ep_id": 33,
+   "teacher_id": 89,
+   "lessons": 2,
+   "students": 20,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "26": {
+   "id": 26,
+   "name": "CAD",
+   "ep_id": 33,
+   "teacher_id": 24,
+   "lessons": 2,
+   "students": 20,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "27": {
+   "id": 27,
+   "name": "Galenics",
+   "ep_id": 38,
+   "teacher_id": 98,
+   "lessons": 2,
+   "students": 19,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "28": {
+   "id": 28,
+   "name": "Galenics",
+   "ep_id": 38,
+   "teacher_id": 40,
+   "lessons": 2,
+   "students": 19,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "29": {
+   "id": 29,
+   "name": "Circuits",
+   "ep_id": 7,
+   "teacher_id": 96,
+   "lessons": 2,
+   "students": 11,
+   "group": "A",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "30": {
+   "id": 30,
+   "name": "Circuits",
+   "ep_id": 7,
+   "teacher_id": 63,
+   "lessons": 2,
+   "students": 11,
+   "group": "B",
+   "allowed_rooms": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "31": {
+   "id": 31,
+   "name": "Networks",
+   "ep_id": 1,
+   "teacher_id": 72,
+   "lessons": 2,
+   "students": 49,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "32": {
+   "id": 32,
+   "name": "Sculpture",
+   "ep_id": 2,
+   "teacher_id": 36,
+   "lessons": 2,
+   "students": 47,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "33": {
+   "id": 33,
+   "name": "Art History",
+   "ep_id": 3,
+   "teacher_id": 22,
+   "lessons": 2,
+   "students": 33,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "34": {
+   "id": 34,
+   "name": "Physical Chemistry",
+   "ep_id": 4,
+   "teacher_id": 95,
+   "lessons": 2,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "35": {
+   "id": 35,
+   "name": "Physiology",
+   "ep_id": 5,
+   "teacher_id": 13,
+   "lessons": 3,
+   "students": 25,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "36": {
+   "id": 36,
+   "name": "Analytical Chemistry",
+   "ep_id": 6,
+   "teacher_id": 87,
+   "lessons": 5,
+   "students": 44,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "37": {
+   "id": 37,
+   "name": "Power Systems",
+   "ep_id": 7,
+   "teacher_id": 34,
+   "lessons": 4,
+   "students": 22,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "38": {
+   "id": 38,
+   "name": "Dynamics",
+   "ep_id": 8,
+   "teacher_id": 3,
+   "lessons": 2,
+   "students": 60,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "39": {
+   "id": 39,
+   "name": "Physical Chemistry",
+   "ep_id": 9,
+   "teacher_id": 92,
+   "lessons": 3,
+   "students": 25,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "40": {
+   "id": 40,
+   "name": "Developmental Psychology",
+   "ep_id": 10,
+   "teacher_id": 23,
+   "lessons": 4,
+   "students": 33,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "41": {
+   "id": 41,
+   "name": "Constitutional Law",
+   "ep_id": 11,
+   "teacher_id": 74,
+   "lessons": 2,
+   "students": 28,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "42": {
+   "id": 42,
+   "name": "Anatomy",
+   "ep_id": 12,
+   "teacher_id": 38,
+   "lessons": 4,
+   "students": 45,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "43": {
+   "id": 43,
+   "name": "Pharmacognosy",
+   "ep_id": 13,
+   "teacher_id": 73,
+   "lessons": 3,
+   "students": 40,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "44": {
+   "id": 44,
+   "name": "Criminal Law",
+   "ep_id": 14,
+   "teacher_id": 12,
+   "lessons": 4,
+   "students": 29,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "45": {
+   "id": 45,
+   "name": "Networks",
+   "ep_id": 15,
+   "teacher_id": 53,
+   "lessons": 3,
+   "students": 29,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "46": {
+   "id": 46,
+   "name": "Linguistique",
+   "ep_id": 16,
+   "teacher_id": 99,
+   "lessons": 3,
+   "students": 57,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "47": {
+   "id": 47,
+   "name": "Linguistics",
+   "ep_id": 17,
+   "teacher_id": 100,
+   "lessons": 2,
+   "students": 50,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "48": {
+   "id": 48,
+   "name": "Medieval History",
+   "ep_id": 18,
+   "teacher_id": 77,
+   "lessons": 4,
+   "students": 47,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "49": {
+   "id": 49,
+   "name": "Demography",
+   "ep_id": 19,
+   "teacher_id": 32,
+   "lessons": 5,
+   "students": 53,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "50": {
+   "id": 50,
+   "name": "Electronics",
+   "ep_id": 20,
+   "teacher_id": 54,
+   "lessons": 5,
+   "students": 43,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "51": {
+   "id": 51,
+   "name": "Control",
+   "ep_id": 21,
+   "teacher_id": 25,
+   "lessons": 4,
+   "students": 24,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "52": {
+   "id": 52,
+   "name": "Algebra",
+   "ep_id": 22,
+   "teacher_id": 68,
+   "lessons": 5,
+   "students": 57,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "53": {
+   "id": 53,
+   "name": "Agricultural Economics",
+   "ep_id": 23,
+   "teacher_id": 45,
+   "lessons": 5,
+   "students": 56,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "54": {
+   "id": 54,
+   "name": "Coaching",
+   "ep_id": 24,
+   "teacher_id": 90,
+   "lessons": 2,
+   "students": 47,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "55": {
+   "id": 55,
+   "name": "Research Methods",
+   "ep_id": 25,
+   "teacher_id": 10,
+   "lessons": 1,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "56": {
+   "id": 56,
+   "name": "Networks",
+   "ep_id": 26,
+   "teacher_id": 65,
+   "lessons": 3,
+   "students": 51,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "57": {
+   "id": 57,
+   "name": "Epistemology",
+   "ep_id": 27,
+   "teacher_id": 35,
+   "lessons": 3,
+   "students": 28,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "58": {
+   "id": 58,
+   "name": "Optics",
+   "ep_id": 28,
+   "teacher_id": 4,
+   "lessons": 1,
+   "students": 50,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "59": {
+   "id": 59,
+   "name": "Inorganic Chemistry",
+   "ep_id": 29,
+   "teacher_id": 46,
+   "lessons": 3,
+   "students": 30,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "60": {
+   "id": 60,
+   "name": "Microbiology",
+   "ep_id": 30,
+   "teacher_id": 8,
+   "lessons": 3,
+   "students": 32,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "61": {
+   "id": 61,
+   "name": "Surveying",
+   "ep_id": 31,
+   "teacher_id": 11,
+   "lessons": 2,
+   "students": 19,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "62": {
+   "id": 62,
+   "name": "Optics",
+   "ep_id": 32,
+   "teacher_id": 41,
+   "lessons": 4,
+   "students": 40,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "63": {
+   "id": 63,
+   "name": "Heat Transfer",
+   "ep_id": 33,
+   "teacher_id": 28,
+   "lessons": 2,
+   "students": 41,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "64": {
+   "id": 64,
+   "name": "Microeconomics",
+   "ep_id": 34,
+   "teacher_id": 1,
+   "lessons": 3,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "65": {
+   "id": 65,
+   "name": "Marketing",
+   "ep_id": 35,
+   "teacher_id": 49,
+   "lessons": 3,
+   "students": 18,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "66": {
+   "id": 66,
+   "name": "Civil Law",
+   "ep_id": 36,
+   "teacher_id": 27,
+   "lessons": 4,
+   "students": 23,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "67": {
+   "id": 67,
+   "name": "Linguistics",
+   "ep_id": 37,
+   "teacher_id": 42,
+   "lessons": 3,
+   "students": 30,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "68": {
+   "id": 68,
+   "name": "Pharmacognosy",
+   "ep_id": 38,
+   "teacher_id": 93,
+   "lessons": 3,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "69": {
+   "id": 69,
+   "name": "History of Architecture",
+   "ep_id": 39,
+   "teacher_id": 9,
+   "lessons": 3,
+   "students": 47,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "70": {
+   "id": 70,
+   "name": "النقد الأدبي",
+   "ep_id": 40,
+   "teacher_id": 16,
+   "lessons": 3,
+   "students": 28,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "71": {
+   "id": 71,
+   "name": "Traduction",
+   "ep_id": 41,
+   "teacher_id": 55,
+   "lessons": 2,
+   "students": 27,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "72": {
+   "id": 72,
+   "name": "Linguistics",
+   "ep_id": 42,
+   "teacher_id": 60,
+   "lessons": 4,
+   "students": 40,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "73": {
+   "id": 73,
+   "name": "Historiography",
+   "ep_id": 43,
+   "teacher_id": 52,
+   "lessons": 4,
+   "students": 59,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "74": {
+   "id": 74,
+   "name": "Drawing",
+   "ep_id": 44,
+   "teacher_id": 76,
+   "lessons": 3,
+   "students": 31,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "75": {
+   "id": 75,
+   "name": "Psychopathology",
+   "ep_id": 45,
+   "teacher_id": 66,
+   "lessons": 3,
+   "students": 34,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "76": {
+   "id": 76,
+   "name": "Psychopathology",
+   "ep_id": 46,
+   "teacher_id": 67,
+   "lessons": 4,
+   "students": 40,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "77": {
+   "id": 77,
+   "name": "Epistemology",
+   "ep_id": 47,
+   "teacher_id": 37,
+   "lessons": 4,
+   "students": 51,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "78": {
+   "id": 78,
+   "name": "Plant Biology",
+   "ep_id": 48,
+   "teacher_id": 51,
+   "lessons": 2,
+   "students": 52,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "79": {
+   "id": 79,
+   "name": "Team Sports",
+   "ep_id": 49,
+   "teacher_id": 64,
+   "lessons": 3,
+   "students": 29,
+   "group": "",
+   "allowed_rooms": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "hold_together": [],
+   "blocks": null
+  },
+  "80": {
+   "id": 80,
+   "name": "Cartography",
+   "ep_id": 50,
+   "teacher_id": 71,
+   "lessons": 4,
+   "students": 48,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    2
+   ]
+  },
+  "81": {
+   "id": 81,
+   "name": "Pharmacognosy",
+   "ep_id": 51,
+   "teacher_id": 15,
+   "lessons": 3,
+   "students": 51,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "82": {
+   "id": 82,
+   "name": "Numerical Methods",
+   "ep_id": 52,
+   "teacher_id": 88,
+   "lessons": 4,
+   "students": 53,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "83": {
+   "id": 83,
+   "name": "Mechanics",
+   "ep_id": 53,
+   "teacher_id": 44,
+   "lessons": 1,
+   "students": 53,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "84": {
+   "id": 84,
+   "name": "Organic Chemistry",
+   "ep_id": 54,
+   "teacher_id": 48,
+   "lessons": 4,
+   "students": 50,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "85": {
+   "id": 85,
+   "name": "Ecology",
+   "ep_id": 55,
+   "teacher_id": 18,
+   "lessons": 2,
+   "students": 48,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "86": {
+   "id": 86,
+   "name": "Materials",
+   "ep_id": 56,
+   "teacher_id": 59,
+   "lessons": 3,
+   "students": 34,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "87": {
+   "id": 87,
+   "name": "Dynamics",
+   "ep_id": 57,
+   "teacher_id": 80,
+   "lessons": 5,
+   "students": 26,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "88": {
+   "id": 88,
+   "name": "Criminal Law",
+   "ep_id": 58,
+   "teacher_id": 86,
+   "lessons": 4,
+   "students": 33,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "89": {
+   "id": 89,
+   "name": "Littérature française",
+   "ep_id": 59,
+   "teacher_id": 62,
+   "lessons": 2,
+   "students": 27,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "90": {
+   "id": 90,
+   "name": "Heat Transfer",
+   "ep_id": 60,
+   "teacher_id": 97,
+   "lessons": 4,
+   "students": 26,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "91": {
+   "id": 91,
+   "name": "Commercial Law",
+   "ep_id": 61,
+   "teacher_id": 82,
+   "lessons": 3,
+   "students": 43,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "92": {
+   "id": 92,
+   "name": "Pharmacology",
+   "ep_id": 62,
+   "teacher_id": 6,
+   "lessons": 3,
+   "students": 32,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "93": {
+   "id": 93,
+   "name": "Analytical Chemistry",
+   "ep_id": 63,
+   "teacher_id": 81,
+   "lessons": 2,
+   "students": 39,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "94": {
+   "id": 94,
+   "name": "Philosophy of Science",
+   "ep_id": 64,
+   "teacher_id": 57,
+   "lessons": 1,
+   "students": 19,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "95": {
+   "id": 95,
+   "name": "الأدب الجاهلي",
+   "ep_id": 65,
+   "teacher_id": 31,
+   "lessons": 4,
+   "students": 42,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "96": {
+   "id": 96,
+   "name": "Phonétique",
+   "ep_id": 66,
+   "teacher_id": 21,
+   "lessons": 3,
+   "students": 22,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "97": {
+   "id": 97,
+   "name": "History of Architecture",
+   "ep_id": 67,
+   "teacher_id": 47,
+   "lessons": 3,
+   "students": 23,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "98": {
+   "id": 98,
+   "name": "Linguistics",
+   "ep_id": 68,
+   "teacher_id": 85,
+   "lessons": 4,
+   "students": 45,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  },
+  "99": {
+   "id": 99,
+   "name": "Physical Geography",
+   "ep_id": 69,
+   "teacher_id": 61,
+   "lessons": 2,
+   "students": 43,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": [
+    2,
+    1,
+    1
+   ]
+  },
+  "100": {
+   "id": 100,
+   "name": "Developmental Psychology",
+   "ep_id": 70,
+   "teacher_id": 17,
+   "lessons": 2,
+   "students": 38,
+   "group": "",
+   "allowed_rooms": null,
+   "hold_together": [],
+   "blocks": null
+  }
+ },
+ "placements": [
+  {
+   "course_id": 22,
+   "term": 4,
+   "day": 4,
+   "room_id": 16,
+   "locked": true
+  },
+  {
+   "course_id": 44,
+   "term": 3,
+   "day": 4,
+   "room_id": 22,
+   "locked": false
+  },
+  {
+   "course_id": 32,
+   "term": 0,
+   "day": 1,
+   "room_id": 52,
+   "locked": false
+  },
+  {
+   "course_id": 88,
+   "term": 4,
+   "day": 1,
+   "room_id": 48,
+   "locked": false
+  },
+  {
+   "course_id": 40,
+   "term": 0,
+   "day": 2,
+   "room_id": 48,
+   "locked": false
+  },
+  {
+   "course_id": 98,
+   "term": 3,
+   "day": 0,
+   "room_id": 66,
+   "locked": false
+  },
+  {
+   "course_id": 71,
+   "term": 1,
+   "day": 3,
+   "room_id": 13,
+   "locked": false
+  },
+  {
+   "course_id": 45,
+   "term": 6,
+   "day": 2,
+   "room_id": 22,
+   "locked": false
+  },
+  {
+   "course_id": 43,
+   "term": 6,
+   "day": 0,
+   "room_id": 37,
+   "locked": false
+  },
+  {
+   "course_id": 81,
+   "term": 6,
+   "day": 2,
+   "room_id": 54,
+   "locked": true
+  },
+  {
+   "course_id": 49,
+   "term": 7,
+   "day": 2,
+   "room_id": 54,
+   "locked": false
+  },
+  {
+   "course_id": 88,
+   "term": 1,
+   "day": 3,
+   "room_id": 48,
+   "locked": false
+  },
+  {
+   "course_id": 50,
+   "term": 0,
+   "day": 0,
+   "room_id": 85,
+   "locked": true
+  },
+  {
+   "course_id": 26,
+   "term": 3,
+   "day": 0,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 85,
+   "term": 0,
+   "day": 0,
+   "room_id": 44,
+   "locked": false
+  },
+  {
+   "course_id": 40,
+   "term": 3,
+   "day": 2,
+   "room_id": 48,
+   "locked": false
+  },
+  {
+   "course_id": 36,
+   "term": 6,
+   "day": 4,
+   "room_id": 35,
+   "locked": false
+  },
+  {
+   "course_id": 44,
+   "term": 2,
+   "day": 0,
+   "room_id": 22,
+   "locked": false
+  },
+  {
+   "course_id": 95,
+   "term": 5,
+   "day": 4,
+   "room_id": 43,
+   "locked": false
+  },
+  {
+   "course_id": 54,
+   "term": 2,
+   "day": 1,
+   "room_id": 52,
+   "locked": false
+  },
+  {
+   "course_id": 86,
+   "term": 0,
+   "day": 0,
+   "room_id": 45,
+   "locked": false
+  },
+  {
+   "course_id": 48,
+   "term": 1,
+   "day": 4,
+   "room_id": 52,
+   "locked": true
+  },
+  {
+   "course_id": 36,
+   "term": 5,
+   "day": 1,
+   "room_id": 35,
+   "locked": false
+  },
+  {
+   "course_id": 82,
+   "term": 1,
+   "day": 4,
+   "room_id": 54,
+   "locked": false
+  },
+  {
+   "course_id": 41,
+   "term": 4,
+   "day": 3,
+   "room_id": 21,
+   "locked": true
+  },
+  {
+   "course_id": 12,
+   "term": 6,
+   "day": 0,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 11,
+   "term": 6,
+   "day": 0,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 90,
+   "term": 6,
+   "day": 1,
+   "room_id": 18,
+   "locked": false
+  },
+  {
+   "course_id": 74,
+   "term": 2,
+   "day": 4,
+   "room_id": 89,
+   "locked": false
+  },
+  {
+   "course_id": 81,
+   "term": 0,
+   "day": 1,
+   "room_id": 41,
+   "locked": false
+  },
+  {
+   "course_id": 19,
+   "term": 3,
+   "day": 1,
+   "room_id": 17,
+   "locked": true
+  },
+  {
+   "course_id": 65,
+   "term": 1,
+   "day": 1,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 13,
+   "term": 0,
+   "day": 1,
+   "room_id": 47,
+   "locked": true
+  },
+  {
+   "course_id": 14,
+   "term": 0,
+   "day": 1,
+   "room_id": 47,
+   "locked": true
+  },
+  {
+   "course_id": 86,
+   "term": 4,
+   "day": 2,
+   "room_id": 45,
+   "locked": true
+  },
+  {
+   "course_id": 27,
+   "term": 6,
+   "day": 4,
+   "room_id": 16,
+   "locked": true
+  },
+  {
+   "course_id": 52,
+   "term": 3,
+   "day": 3,
+   "room_id": 47,
+   "locked": true
+  },
+  {
+   "course_id": 17,
+   "term": 6,
+   "day": 4,
+   "room_id": 17,
+   "locked": false
+  },
+  {
+   "course_id": 30,
+   "term": 3,
+   "day": 1,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 1,
+   "term": 5,
+   "day": 2,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 2,
+   "term": 5,
+   "day": 2,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 10,
+   "term": 3,
+   "day": 0,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 9,
+   "term": 3,
+   "day": 0,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 63,
+   "term": 4,
+   "day": 3,
+   "room_id": 43,
+   "locked": true
+  },
+  {
+   "course_id": 72,
+   "term": 0,
+   "day": 0,
+   "room_id": 37,
+   "locked": false
+  },
+  {
+   "course_id": 38,
+   "term": 2,
+   "day": 1,
+   "room_id": 63,
+   "locked": false
+  },
+  {
+   "course_id": 53,
+   "term": 7,
+   "day": 4,
+   "room_id": 79,
+   "locked": false
+  },
+  {
+   "course_id": 95,
+   "term": 0,
+   "day": 2,
+   "room_id": 43,
+   "locked": false
+  },
+  {
+   "course_id": 72,
+   "term": 1,
+   "day": 0,
+   "room_id": 37,
+   "locked": true
+  },
+  {
+   "course_id": 37,
+   "term": 2,
+   "day": 4,
+   "room_id": 15,
+   "locked": false
+  },
+  {
+   "course_id": 36,
+   "term": 2,
+   "day": 2,
+   "room_id": 35,
+   "locked": false
+  },
+  {
+   "course_id": 3,
+   "term": 7,
+   "day": 4,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 4,
+   "term": 7,
+   "day": 4,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 53,
+   "term": 7,
+   "day": 1,
+   "room_id": 79,
+   "locked": true
+  },
+  {
+   "course_id": 61,
+   "term": 7,
+   "day": 4,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 12,
+   "term": 1,
+   "day": 2,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 11,
+   "term": 1,
+   "day": 2,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 61,
+   "term": 7,
+   "day": 2,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 33,
+   "term": 3,
+   "day": 3,
+   "room_id": 48,
+   "locked": false
+  },
+  {
+   "course_id": 96,
+   "term": 1,
+   "day": 3,
+   "room_id": 15,
+   "locked": false
+  },
+  {
+   "course_id": 21,
+   "term": 6,
+   "day": 3,
+   "room_id": 16,
+   "locked": true
+  },
+  {
+   "course_id": 23,
+   "term": 0,
+   "day": 1,
+   "room_id": 17,
+   "locked": false
+  },
+  {
+   "course_id": 93,
+   "term": 2,
+   "day": 3,
+   "room_id": 39,
+   "locked": true
+  },
+  {
+   "course_id": 34,
+   "term": 0,
+   "day": 2,
+   "room_id": 39,
+   "locked": false
+  },
+  {
+   "course_id": 25,
+   "term": 5,
+   "day": 1,
+   "room_id": 16,
+   "locked": false
+  },
+  {
+   "course_id": 86,
+   "term": 7,
+   "day": 0,
+   "room_id": 45,
+   "locked": false
+  },
+  {
+   "course_id": 9,
+   "term": 3,
+   "day": 3,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 10,
+   "term": 3,
+   "day": 3,
+   "room_id": 11,
+   "locked": false
+  },
+  {
+   "course_id": 92,
+   "term": 1,
+   "day": 4,
+   "room_id": 99,
+   "locked": true
+  },
+  {
+   "course_id": 51,
+   "term": 7,
+   "day": 4,
+   "room_id": 25,
+   "locked": true
+  },
+  {
+   "course_id": 4,
+   "term": 5,
+   "day": 2,
+   "room_id": 2,
+   "locked": false
+  },
+  {
+   "course_id": 3,
+   "term": 5,
+   "day": 2,
+   "room_id": 2,
+   "locked": false
+  },
+  {
+   "course_id": 4,
+   "term": 3,
+   "day": 0,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 3,
+   "term": 3,
+   "day": 0,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 8,
+   "term": 6,
+   "day": 3,
+   "room_id": 65,
+   "locked": false
+  },
+  {
+   "course_id": 7,
+   "term": 6,
+   "day": 3,
+   "room_id": 65,
+   "locked": false
+  },
+  {
+   "course_id": 39,
+   "term": 2,
+   "day": 4,
+   "room_id": 14,
+   "locked": false
+  },
+  {
+   "course_id": 100,
+   "term": 1,
+   "day": 0,
+   "room_id": 60,
+   "locked": true
+  },
+  {
+   "course_id": 59,
+   "term": 0,
+   "day": 2,
+   "room_id": 22,
+   "locked": false
+  },
+  {
+   "course_id": 8,
+   "term": 2,
+   "day": 2,
+   "room_id": 65,
+   "locked": true
+  },
+  {
+   "course_id": 7,
+   "term": 2,
+   "day": 2,
+   "room_id": 65,
+   "locked": true
+  },
+  {
+   "course_id": 56,
+   "term": 1,
+   "day": 1,
+   "room_id": 41,
+   "locked": true
+  },
+  {
+   "course_id": 73,
+   "term": 2,
+   "day": 3,
+   "room_id": 98,
+   "locked": true
+  },
+  {
+   "course_id": 76,
+   "term": 1,
+   "day": 0,
+   "room_id": 69,
+   "locked": false
+  },
+  {
+   "course_id": 84,
+   "term": 2,
+   "day": 3,
+   "room_id": 53,
+   "locked": true
+  },
+  {
+   "course_id": 55,
+   "term": 5,
+   "day": 0,
+   "room_id": 39,
+   "locked": true
+  },
+  {
+   "course_id": 84,
+   "term": 7,
+   "day": 2,
+   "room_id": 53,
+   "locked": false
+  },
+  {
+   "course_id": 14,
+   "term": 6,
+   "day": 1,
+   "room_id": 47,
+   "locked": false
+  },
+  {
+   "course_id": 13,
+   "term": 6,
+   "day": 1,
+   "room_id": 47,
+   "locked": false
+  },
+  {
+   "course_id": 94,
+   "term": 3,
+   "day": 0,
+   "room_id": 23,
+   "locked": false
+  },
+  {
+   "course_id": 10,
+   "term": 2,
+   "day": 1,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 9,
+   "term": 2,
+   "day": 1,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 13,
+   "term": 5,
+   "day": 1,
+   "room_id": 47,
+   "locked": true
+  },
+  {
+   "course_id": 14,
+   "term": 5,
+   "day": 1,
+   "room_id": 47,
+   "locked": true
+  },
+  {
+   "course_id": 70,
+   "term": 1,
+   "day": 4,
+   "room_id": 21,
+   "locked": false
+  },
+  {
+   "course_id": 77,
+   "term": 4,
+   "day": 3,
+   "room_id": 41,
+   "locked": false
+  },
+  {
+   "course_id": 19,
+   "term": 2,
+   "day": 4,
+   "room_id": 17,
+   "locked": true
+  },
+  {
+   "course_id": 66,
+   "term": 0,
+   "day": 0,
+   "room_id": 15,
+   "locked": false
+  },
+  {
+   "course_id": 16,
+   "term": 0,
+   "day": 0,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 15,
+   "term": 0,
+   "day": 0,
+   "room_id": 11,
+   "locked": true
+  },
+  {
+   "course_id": 70,
+   "term": 0,
+   "day": 0,
+   "room_id": 21,
+   "locked": false
+  },
+  {
+   "course_id": 80,
+   "term": 6,
+   "day": 0,
+   "room_id": 44,
+   "locked": true
+  },
+  {
+   "course_id": 84,
+   "term": 7,
+   "day": 1,
+   "room_id": 53,
+   "locked": false
+  },
+  {
+   "course_id": 20,
+   "term": 1,
+   "day": 1,
+   "room_id": 17,
+   "locked": false
+  },
+  {
+   "course_id": 6,
+   "term": 7,
+   "day": 3,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 5,
+   "term": 7,
+   "day": 3,
+   "room_id": 2,
+   "locked": true
+  },
+  {
+   "course_id": 84,
+   "term": 1,
+   "day": 3,
+   "room_id": 53,
+   "locked": false
+  },
+  {
+   "course_id": 72,
+   "term": 6,
+   "day": 3,
+   "room_id": 69,
+   "locked": true
+  },
+  {
+   "course_id": 34,
+   "term": 0,
+   "day": 4,
+   "room_id": 39,
+   "locked": false
+  }
+ ],
+ "params": {
+  "student_gaps": 2,
+  "teacher_daily": 5
+ },
+ "weights": {
+  "student_gaps": 2.0,
+  "teacher_continuous": 1.5,
+  "course_blocks": 0.5
+ }
+}
