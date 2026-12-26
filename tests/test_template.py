@@ -254,6 +254,20 @@ def test_pdf_draws_the_templates_own_pictures_and_never_opens_others():
     (d / "tpl" / "holds.svg").write_text(svg % pic % own)
     (d / "tpl" / "names.svg").write_text(svg % pic % (d / "secret.png"))
     names = base64.b64encode((d / "tpl" / "names.svg").read_bytes()).decode()
+    # the same address read in two ways: a harmless start for a checker, an SVG that names a file for Qt
+    tricks = ["data:,BMbase64," + names, "data:image/png,GIF8;base64," + names, "data:image/png;base64,Qk0=base64," + names,
+              "data:image/svg+xml;base64," + names]
+    for i, uri in enumerate(tricks):
+        (d / "tpl" / f"trick{i}.svg").write_text(svg % pic % uri)
+    (d / "tpl" / "two.svg").write_text(svg % (f'<image width="60" height="60" href="{own}" xlink:href="{d / "secret.png"}"/>'))
+    for i in range(len(tricks)):
+        assert not drawn_in_pdf(f"trick{i}.svg", d / "tpl"), tricks[i][:40]
+    from octt import pdf  # whatever this Qt makes of them, it must not be handed such addresses
+    for uri in tricks:
+        assert pdf._raster(pdf._data(uri)).isNull(), uri[:40]
+    for ext in ("jpg", "bmp", "webp"):
+        assert red.save(str(d / "tpl" / f"logo.{ext}"), quality=95)
+        assert drawn_in_pdf(f"logo.{ext}", d / "tpl"), ext
     for ref in ("logo.png", "shape.svg", "holds.svg", own):
         assert drawn_in_pdf(ref, d / "tpl"), ref[:60]
     for ref in (str(d / "secret.png"), f"file://{d}/secret.png", "../secret.png", "names.svg", "data:image/svg+xml;base64," + names,

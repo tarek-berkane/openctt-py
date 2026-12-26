@@ -11,9 +11,9 @@ import base64
 import binascii
 import re
 import xml.etree.ElementTree as ET
-from urllib.parse import unquote_to_bytes
+from urllib.parse import unquote
 
-from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt, QUrl
+from PySide6.QtCore import QBuffer, QIODevice, QMarginsF, QRectF, QSizeF, Qt, QUrl
 from PySide6.QtGui import QImage, QPageLayout, QPageSize, QPainter, QPdfWriter, QTextDocument
 
 from octt.reports import Page, to_html
@@ -21,35 +21,53 @@ from octt.ui.language import text_font
 
 DPI, MARGIN_MM = 300, 12
 SVG, XLINK = "http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"
-RASTER = (b"\x89PNG\r\n", b"\xff\xd8\xff", b"GIF8", b"BM", b"RIFF")  # picture formats that cannot point at other files
+RASTER = {b"\x89PNG\r\n": "PNG", b"\xff\xd8\xff": "JPG", b"GIF8": "GIF", b"BM": "BMP", b"RIFF": "WEBP"}  # formats that cannot name other files
 
 
-def _own_picture(data: bytes) -> bytes | None:
-    """The picture as it may be drawn, None if it may not. An SVG can name other files and Qt opens them: those parts go."""
-    if data.startswith(RASTER):
-        return data
+def _raster(data: bytes) -> QImage:
+    """The picture, read as the format its first bytes announce and as no other; a null image if it is not one."""
+    img = QImage()
+    fmt = next((f for start, f in RASTER.items() if data.startswith(start)), None)
+    if fmt:
+        img.loadFromData(data, fmt)
+    return img
+
+
+def _svg(data: bytes) -> QImage:
+    """An SVG can name other files and Qt opens them. So pictures inside it are decoded here and written back as new PNG
+    data: Qt never sees an address it could read differently from us. What does not decode is taken out."""
+    img = QImage()
     try:
         root = ET.fromstring(data)  # also drops a doctype and any stylesheet reference
     except (ET.ParseError, ValueError, LookupError):
-        return None
+        return img
+    if root.tag != f"{{{SVG}}}svg":
+        return img
     for parent in list(root.iter()):
         for el in list(parent):
-            if isinstance(el.tag, str) and el.tag.rpartition("}")[2] == "image" and not all(
-                    _data(v).startswith(RASTER) for k, v in el.attrib.items() if k.rpartition("}")[2] == "href"):
+            if not isinstance(el.tag, str) or el.tag.rpartition("}")[2] != "image":
+                continue
+            refs = [k for k in el.attrib if k.rpartition("}")[2] == "href"]
+            inner = _raster(_data(el.attrib[refs[0]])) if len(refs) == 1 else QImage()
+            if inner.isNull():
                 parent.remove(el)
+                continue
+            del el.attrib[refs[0]]
+            png = QBuffer()
+            png.open(QIODevice.WriteOnly)
+            inner.save(png, "PNG")
+            el.set(f"{{{XLINK}}}href", "data:image/png;base64," + base64.b64encode(bytes(png.data())).decode())
     ET.register_namespace("", SVG)
     ET.register_namespace("xlink", XLINK)
-    return ET.tostring(root)
+    img.loadFromData(ET.tostring(root), "SVG")
+    return img
 
 
 def _data(uri: str) -> bytes:
-    """What a data: URI holds; nothing for any other reference."""
-    m = re.match(r"\s*data:([^,]*),(.*)", uri, re.S | re.I)
-    if not m:
-        return b""
+    """What a base64 data: picture holds; nothing for any other reference."""
+    m = re.fullmatch(r"data:image/[a-z0-9.+-]+;base64,([a-z0-9+/=\s]*)", unquote(uri.strip()), re.I)
     try:
-        data = unquote_to_bytes(m[2])
-        return base64.b64decode(data) if m[1].lower().endswith(";base64") else data
+        return base64.b64decode("".join(m[1].split()), validate=True) if m else b""
     except (binascii.Error, ValueError):
         return b""
 
@@ -61,9 +79,10 @@ class ClosedDocument(QTextDocument):
     def loadResource(self, kind, url):
         if kind != QTextDocument.ImageResource.value:
             return ""  # no style sheets or pages from elsewhere
-        img = QImage()  # never through super(): it draws an SVG, files it names included, and keeps the result
-        if own := _own_picture(_data(url.toString(QUrl.FullyEncoded))):
-            img.loadFromData(own)
+        data = _data(url.toString(QUrl.FullyEncoded))  # never through super(): it draws an SVG with the files it names, and keeps it
+        img = _raster(data)
+        if img.isNull():
+            img = _svg(data)
         if img.isNull():
             img = QImage(1, 1, QImage.Format_ARGB32)  # not "nothing": then Qt would open the path itself
             img.fill(0)
