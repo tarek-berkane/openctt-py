@@ -19,6 +19,8 @@ from octt.ui.theme import plain
 
 FILTERS = {"all": N_("All"), "todo": N_("To place"), "clash": N_("Conflicts"), "gap": N_("Gaps")}
 
+CHECKED = "QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); font-weight: bold; }"
+
 
 def colors() -> dict[str, QColor]:
     dark = theme.is_dark()
@@ -66,6 +68,17 @@ def draw(p: QPainter, r: QRectF, kind: str, text: str, c: dict, ink: QColor):
         p.drawText(box, Qt.AlignLeading | Qt.AlignVCenter, fm.elidedText(text, Qt.ElideRight, int(box.width())))
 
 
+def draw_tick(p: QPainter, r: QRectF, pal: QPalette, part: bool = False):
+    """The badge of a ticked row; a dash when only part of a heading's rows are. Drawn, not typed: a ✓ is thin in many fonts."""
+    p.setPen(Qt.NoPen)
+    p.setBrush(pal.color(QPalette.Highlight))
+    p.drawRoundedRect(r, 3, 3)
+    p.setPen(QPen(pal.color(QPalette.HighlightedText), max(r.width() / 7, 1.8), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.setBrush(Qt.NoBrush)
+    at = ((0.27, 0.5), (0.73, 0.5)) if part else ((0.24, 0.53), (0.43, 0.72), (0.77, 0.31))
+    p.drawPolyline([QPointF(r.x() + x * r.width(), r.y() + y * r.height()) for x, y in at])
+
+
 class OverviewGrid(QAbstractScrollArea):
     changed = Signal()  # what is picked changed: the side panel follows
     place = Signal(int, int, int)  # course id, term, day
@@ -80,6 +93,9 @@ class OverviewGrid(QAbstractScrollArea):
         self.doc, self.read_only, self.table = None, False, overview.Table([], {}, set())
         self.kind, self.filter, self.query, self.day = "class", "all", "", None
         self.open: dict[str, set[str]] = {k: set() for k in views_kinds()}  # headings unfolded, per kind
+        self.chosen: dict[str, set[int]] = {k: set() for k in views_kinds()}  # ids ticked with Ctrl+click, per kind
+        self.only: dict[str, bool] = {k: False for k in views_kinds()}  # show nothing but the ticked rows
+        self.shown = self.total = 0  # rows the filters let through (folded or not), and rows there are
         self.row: int | None = None  # id of the picked line
         self.armed: int | None = None  # course to place: its row shows where it fits
         self.lesson: tuple | None = None  # (course id, term, day) of a picked lesson
@@ -98,9 +114,14 @@ class OverviewGrid(QAbstractScrollArea):
     # --- state ----------------------------------------------------------------------------------
     def reload(self, doc=None):
         """Read the document again (after any edit, undo or load) and drop what no longer exists."""
+        if doc is not None and doc is not self.doc:  # another timetable: the same ids are other people there
+            self.chosen, self.only = {k: set() for k in views_kinds()}, {k: False for k in views_kinds()}
         self.doc = doc or self.doc
         self._end_drag()
         d = self.doc
+        for kind, rows in (("class", d.eps), ("teacher", d.teachers), ("room", d.rooms)):
+            self.chosen[kind] &= rows.keys()
+            self.only[kind] &= bool(self.chosen[kind])
         self.table = overview.table(d, self.kind)
         ids = {ln.id for g in self.table.groups for ln in g.lines}
         if self.row not in ids:
@@ -111,7 +132,7 @@ class OverviewGrid(QAbstractScrollArea):
         bold.setBold(True)
         fb = QFontMetrics(bold)
         self._lead = min(max([130, *(fm.horizontalAdvance(ln.name) + 34 for g in self.table.groups for ln in g.lines),
-                              *(fb.horizontalAdvance(f"▾ {g.name} ({len(g.lines)})") + 20 for g in self.table.groups)]), 240)
+                              *(fb.horizontalAdvance(f"▾ {g.name} ({len(g.lines)})") + 38 for g in self.table.groups)]), 240)
         if self.day is not None and self.day >= len(d.days):
             self.day = None
         self._rearm(self.armed)
@@ -126,9 +147,13 @@ class OverviewGrid(QAbstractScrollArea):
         """Which rows show: the filters, then the folded headings."""
         self._drawn.clear()
         q, rows = self.query.strip().casefold(), []
+        chosen = self.chosen[self.kind] if self.only[self.kind] else None
+        self.shown, self.total = 0, sum(len(g.lines) for g in self.table.groups)
         for g in self.table.groups:
-            lines = [ln for ln in g.lines if (not q or q in ln.name.casefold() or q in g.name.casefold())
+            lines = [ln for ln in g.lines if (chosen is None or ln.id in chosen)
+                     and (not q or any(q in x.casefold() for x in (ln.name, g.name, ln.group)))
                      and {"all": True, "todo": ln.left > 0, "clash": ln.clash, "gap": bool(ln.gaps)}[self.filter]]
+            self.shown += len(lines)
             if lines:
                 rows.append(overview.Group(g.name, lines))
                 if self.unfolded(g.name):
@@ -141,7 +166,7 @@ class OverviewGrid(QAbstractScrollArea):
         self.changed.emit()
 
     def unfolded(self, name: str) -> bool:
-        return bool(self.query.strip()) or self.filter != "all" or name in self.open[self.kind]
+        return bool(self.query.strip()) or self.filter != "all" or self.only[self.kind] or name in self.open[self.kind]
 
     def group_of(self, id_: int | None) -> overview.Group | None:
         return next((g for g in self.table.groups if any(ln.id == id_ for ln in g.lines)), None)
@@ -155,6 +180,34 @@ class OverviewGrid(QAbstractScrollArea):
             self.reload()
         if id_ is not None:
             self.pick_line(id_, reveal=True)
+
+    # --- ticking rows, to see only those ----------------------------------------------------------
+    def choose(self, row):
+        """Tick or untick a row; on a heading, all the rows listed under it."""
+        ids = {ln.id for ln in row.lines} if isinstance(row, overview.Group) else {row.id}
+        mine = self.chosen[self.kind]
+        self._choose(mine - ids if ids <= mine else mine | ids, self.only[self.kind])
+
+    def ticked(self, row) -> str:
+        """"all", "part" or "" of the row (or of the rows under a heading)."""
+        ids = {ln.id for ln in row.lines} if isinstance(row, overview.Group) else {row.id}
+        n = len(ids & self.chosen[self.kind])
+        return "" if not n else "all" if n == len(ids) else "part"
+
+    def clear_chosen(self):
+        self._choose(set(), False)
+
+    def show_only(self, on: bool):
+        self._choose(self.chosen[self.kind], on)
+
+    def _choose(self, ids: set[int], only: bool):
+        self.chosen[self.kind], self.only[self.kind] = ids, only and bool(ids)
+        if self.only[self.kind] and self.row is not None and self.row not in ids:
+            self.row = self.lesson = self.armed = None  # keys 1-3 and Del must not act on a row that just left the screen
+        if self.lesson:
+            self.relist()  # keeps the lesson picked
+        else:
+            self._rearm(self.armed)
 
     def pick_line(self, id_: int, reveal: bool = False):
         self.row, self.lesson = id_, None
@@ -383,10 +436,14 @@ class OverviewGrid(QAbstractScrollArea):
                 p.fillRect(self._r(x0 + k * cw, y, 1, h), thick if self.day is None and k % T == 0 else thin)
             p.setFont(bold if head or row.id == self.row else self.font())
             p.setPen(ink)
-            box = self._r(8 if head else 22, y, x0 - (12 if head else 26), h)
+            box = self._r(8 if head else 22, y, x0 - (30 if head else 26), h)  # a heading leaves room for its badge
             arrow = ("▾ " if self.unfolded(row.name) else "◂ " if self.isRightToLeft() else "▸ ") if head else ""
             text = f"{arrow}{iso(row.name)} ({len(row.lines)})" if head else row.name
             p.drawText(box, Qt.AlignLeading | Qt.AlignVCenter, p.fontMetrics().elidedText(text, Qt.ElideRight, int(box.width())))
+            if ticked := self.ticked(row):
+                side = min(h - 7, 15)
+                draw_tick(p, self._r(x0 - side - 5 if head else 4, y + (h - side) / 2, side, side), pal, ticked == "part")
+                p.setFont(bold if head or row.id == self.row else self.font())
             left = sum(ln.left for ln in row.lines) if head else row.left
             stat = self._stat(row, left)
             p.setPen(c["warn"] if left else muted)
@@ -520,6 +577,8 @@ class OverviewGrid(QAbstractScrollArea):
         if row is None:
             return
         self.cursor = next(i for i, r in enumerate(self.rows) if r is row)
+        if e.modifiers() & Qt.ControlModifier:  # anywhere on the row, even on a lesson or a green cell: it only ticks
+            return self.choose(row)
         if isinstance(row, overview.Group):
             self.fold(row.name)
         elif it and it.slot is not None:
@@ -533,6 +592,8 @@ class OverviewGrid(QAbstractScrollArea):
             self.pick_line(row.id)
 
     def mouseDoubleClickEvent(self, e):
+        if e.modifiers() & Qt.ControlModifier:  # two quick Ctrl+clicks tick and untick, they open nothing
+            return self.mousePressEvent(e)
         row, it = self.item_at(e.position().toPoint())
         if isinstance(row, overview.Line) and not (it and it.slot is not None):
             self.open_view.emit((self.kind, row.id))
@@ -547,6 +608,8 @@ class OverviewGrid(QAbstractScrollArea):
                 self.pick_line(row.id)
             self._scroll_to_cursor()
             self.viewport().update()
+        elif key == Qt.Key_Space and e.modifiers() & Qt.ControlModifier and self.rows:
+            self.choose(self.rows[self.cursor])
         elif key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space) and self.rows:
             row = self.rows[self.cursor]
             self.fold(row.name) if isinstance(row, overview.Group) else self.open_view.emit((self.kind, row.id))
@@ -618,13 +681,19 @@ class OverviewPage(QWidget):
         for group, keys, fn in ((self.kinds, views_kinds(), lambda k: g.show_kind(k)), (self.filters, FILTERS, self._filter)):
             for k in keys:
                 b = QPushButton(checkable=True)
-                b.setStyleSheet("QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); font-weight: bold; }")
+                b.setStyleSheet(CHECKED)
                 b.setProperty("key", k)
                 b.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
                 b.clicked.connect(lambda _=False, k=k, fn=fn: (fn(k), self._sync()))
                 group.addButton(b)
                 bar.addWidget(b)
             bar.addSpacing(14)
+        self.only = QPushButton(checkable=True)
+        self.only.setStyleSheet(CHECKED)
+        self.only.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+        self.only.clicked.connect(g.show_only)
+        bar.addWidget(self.only)
+        bar.addSpacing(14)
         self.day = QComboBox(sizeAdjustPolicy=QComboBox.AdjustToContents)
         self.day.activated.connect(lambda i: g.set_day(i - 1 if i else None))
         self.query = QLineEdit(clearButtonEnabled=True)
@@ -665,10 +734,18 @@ class OverviewPage(QWidget):
         self.split.setStretchFactor(0, 1)
         self.split.setSizes([1000, 260])
         self.split.setChildrenCollapsible(False)
+        self.note, self.clear = QLabel(wordWrap=True), QPushButton()
+        self.clear.clicked.connect(g.clear_chosen)
+        self.foot = QWidget()  # below the grid: above it, the rows would jump under the mouse at the first Ctrl+click
+        fl = QHBoxLayout(self.foot)
+        fl.setContentsMargins(0, 0, 0, 0)
+        fl.addWidget(self.note, 1)
+        fl.addWidget(self.clear)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(6, 6, 6, 6)
         lay.addLayout(bar)
         lay.addWidget(self.split, 1)
+        lay.addWidget(self.foot)
         g.changed.connect(self._side)
         g.day_picked.connect(lambda: self.day.setCurrentIndex(0 if g.day is None else g.day + 1))
         self.retranslate()
@@ -678,6 +755,12 @@ class OverviewPage(QWidget):
             b.setText(text)
         for b in self.filters.buttons():
             b.setText(tr(FILTERS[b.property("key")]))
+        self.only.setText(tr("Only selected"))
+        bold = QFont(self.font())
+        bold.setBold(True)
+        self.only.setMinimumWidth(QFontMetrics(bold).horizontalAdvance(self.only.text()) + 24)  # it turns bold when on
+        self.only.setToolTip(tr("Ctrl+click rows (or a heading) to select them, then show only those"))
+        self.clear.setText(tr("Clear selection"))
         self.query.setPlaceholderText(tr("Filter (Ctrl+F)"))
         self.expand.setText(tr("Expand all"))
         self.collapse.setText(tr("Collapse all"))
@@ -703,7 +786,9 @@ class OverviewPage(QWidget):
         if view:
             self.query.clear()
             self._filter("all")
-            self.grid.show_kind(*view)
+            kind, id_ = view
+            g = self.grid  # "Only selected" stays on when coming back: a row it hides cannot be the starting point
+            g.show_kind(kind, id_ if not g.only[kind] or id_ in g.chosen[kind] else None)
         self._sync()
         self.grid.setFocus()
 
@@ -734,8 +819,22 @@ class OverviewPage(QWidget):
         """A label takes its direction from its first letter: a Latin name there would scramble the Arabic lines below."""
         self.text.setText("\n".join("\u200f" + x for x in text.split("\n")) if is_rtl() else text)
 
+    def _note(self):
+        """The line below the grid: how many rows are ticked, and that rows out of sight still count."""
+        g = self.grid
+        n, hidden = len(g.chosen[g.kind]), g.shown < g.total
+        text = [tr("{n} selected", n=n)] if n else []
+        if hidden:
+            text.append(tr("{n} of {m} shown. The lessons of hidden rows still keep teachers and rooms busy.", n=g.shown, m=g.total))
+        self.note.setText(" · ".join(text))
+        self.only.setEnabled(bool(n))
+        self.only.setChecked(g.only[g.kind])
+        self.clear.setVisible(bool(n))
+        self.foot.setVisible(bool(text))
+
     def _side(self):
         """The panel: the picked lesson, else the picked row and what is left to place there."""
+        self._note()
         g, d = self.grid, self.grid.doc
         ln, group = g.line(), g.group_of(g.row)
         todo = ln.todo if ln and not g.lesson else []

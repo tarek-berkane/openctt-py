@@ -169,6 +169,121 @@ def test_filters_folding_day_view_and_going_back():
     assert not w.in_overview and not w.overview_act.isChecked() and w.view == ("class", ln.id)
 
 
+def ctrl_click(w, row):
+    g = w.overview.grid
+    y = g.head_h + g.rows.index(row) * g.row_h - g.verticalScrollBar().value() + g.row_h // 2
+    x = g.viewport().width() - 40 if g.isRightToLeft() else 40
+    QTest.mouseClick(g.viewport(), Qt.LeftButton, Qt.ControlModifier, QPoint(x, y))
+
+
+def shown(g):
+    return {r.id for r in g.rows if isinstance(r, overview.Line)}
+
+
+def test_only_the_selected_rows_show_and_the_choice_survives_leaving():
+    w = window(fake_school(40))
+    w.overview_act.trigger()
+    p, g = w.overview, w.overview.grid
+    p.expand.click()
+    assert not p.only.isEnabled() and p.foot.isHidden()
+    before, rows = g.row, [r for r in g.rows if isinstance(r, overview.Line)][:3]
+    for r in rows:
+        ctrl_click(w, next(x for x in g.rows if isinstance(x, overview.Line) and x.id == r.id))
+    want = {r.id for r in rows}
+    assert g.chosen["class"] == want and g.row == before and len(shown(g)) == 40  # ticking neither picks nor hides
+    assert "3" in p.note.text() and "40" not in p.note.text()
+    p.collapse.click()
+    p.only.click()
+    assert shown(g) == want and "3 of 40 shown" in p.note.text()
+    p.grab()
+    p.kinds.buttons()[1].click()  # teachers have their own selection
+    assert not p.only.isChecked() and not p.only.isEnabled() and g.shown == g.total
+    p.kinds.buttons()[0].click()
+    assert p.only.isChecked() and shown(g) == want
+    outside = next(i for i in w.doc.eps if i not in want)
+    w.show_view(("class", outside))
+    w.overview_act.trigger()
+    assert shown(g) == want and g.row != outside  # what opens the overview may be hidden: then it is not picked either
+    w.show_view(("class", rows[1].id))
+    w.overview_act.trigger()
+    assert shown(g) == want and g.row == rows[1].id
+    p.clear.click()
+    p.expand.click()
+    assert not p.only.isChecked() and len(shown(g)) == 40 and p.foot.isHidden()
+
+
+def test_a_heading_selects_its_rows_and_unticking_the_last_one_shows_all_again():
+    w = window(fake_school(40))
+    w.overview_act.trigger()
+    p, g = w.overview, w.overview.grid
+    p.collapse.click()
+    head = g.rows[0]
+    ctrl_click(w, head)
+    assert g.chosen["class"] == {ln.id for ln in head.lines} and shown(g) == set()  # it ticks, it does not unfold
+    assert g.ticked(g.rows[0]) == "all" and g.ticked(g.rows[1]) == ""
+    ctrl_click(w, g.rows[0])
+    assert not g.chosen["class"]
+    big = next(r for r in g.rows if len(r.lines) > 1)
+    g.choose(big.lines[0])
+    assert g.ticked(big) == "part" and g.ticked(big.lines[0]) == "all" and g.ticked(big.lines[1]) == ""
+    g.clear_chosen()
+    p.expand.click()
+    g.cursor = 1
+    QTest.keyClick(g, Qt.Key_Space, Qt.ControlModifier)
+    assert w.in_overview and g.chosen["class"] == {g.rows[1].id}
+    p.only.click()
+    ctrl_click(w, g.rows[1])
+    assert g.shown == 40 and not g.only["class"]
+
+
+def test_ctrl_click_never_places_and_a_hidden_row_cannot_be_edited_by_keys():
+    d = demo()
+    d.eps[2] = Ep(2, "Other", d.eps[1].epg_id)
+    w = window(d)
+    w.overview_act.trigger()
+    g, n = w.overview.grid, len(d.placements)
+    pos, _ = spot(w, "best")
+    QTest.mouseClick(g.viewport(), Qt.LeftButton, Qt.ControlModifier, pos)
+    assert len(d.placements) == n and g.chosen["class"] == {1} and g.armed == 1
+    w.overview.clear.click()
+    g.choose(lines(g.table)[2])
+    w.overview.only.click()
+    assert shown(g) == {2} and g.row is None and g.armed is None
+    QTest.keyClick(g, Qt.Key_1)
+    assert len(d.placements) == n
+    g.choose(lines(g.table)[2])  # back to everything
+    g.pick_lesson((1, 0, 0), 1)
+    g.choose(lines(g.table)[1])
+    assert g.lesson == (1, 0, 0)  # ticking keeps the picked lesson
+    w.overview.only.click()
+    assert g.lesson == (1, 0, 0) and shown(g) == {1}
+
+
+def test_a_selection_is_dropped_with_the_deleted_row_and_with_the_document():
+    w = window(fake_school(40))
+    w.overview_act.trigger()
+    g = w.overview.grid
+    a, b = list(w.doc.eps)[:2]
+    g.chosen["class"] = {a, b, 99999}
+    g.show_only(True)
+    g.reload()
+    assert g.chosen["class"] == {a, b} and shown(g) == {a, b}
+    w.load(fake_school(40))  # the same ids, but another timetable
+    assert not g.chosen["class"] and g.shown == 40 and not w.overview.only.isChecked()
+
+
+def test_the_filter_finds_the_year_a_shared_heading_leaves_out():
+    d = demo()
+    d.epgs[1].name = "Physics — Year 1"
+    d.epgs[2] = Epg(2, "Physics — Year 2")
+    d.eps[1].name = "A"
+    d.eps[2] = Ep(2, "B", 2)
+    w = window(d)
+    w.overview_act.trigger()
+    w.overview.query.setText("year 2")
+    assert w.overview.grid.rows[0].name == "Physics" and shown(w.overview.grid) == {2}
+
+
 def test_edit_acts_on_what_the_overview_shows_not_on_the_hidden_side_panel():
     w = window(demo())
     assert w._current() == ("ep", 1)

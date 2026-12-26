@@ -24,7 +24,7 @@ The solver places every lesson it can and lists the rest under **Not placed**, e
 
 ## Overview
 
-**View ▸ Overview** (F7) shows every class, teacher or room of the week on one screen, one per line. Pick a class to see where its next lesson fits (1, 2, 3 = best places), click a day to read the lessons of that day, double-click a line to open its full timetable. Colour marks what needs attention (conflicts, gaps), not subjects. Groups named `Physics — Year 1` and `Physics — Year 2` are gathered under `Physics`. Drag a lesson along its row to move it.
+**View ▸ Overview** (F7) shows every class, teacher or room of the week on one screen, one per line. Pick a class to see where its next lesson fits (1, 2, 3 = best places), click a day to read the lessons of that day, double-click a line to open its full timetable. Colour marks what needs attention (conflicts, gaps), not subjects. Groups named `Physics — Year 1` and `Physics — Year 2` are gathered under `Physics`. Drag a lesson along its row to move it. To see only some rows, Ctrl+click them (or a heading, for all its rows) and press **Only selected**; hidden rows still keep their teachers and rooms busy.
 
 ## Crash recovery
 

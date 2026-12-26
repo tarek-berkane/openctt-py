@@ -26,6 +26,7 @@ class Line:
     todo: list[tuple[int, int]] = field(default_factory=list)  # (course id, lessons still to place)
     want: int = 0
     clash: bool = False
+    group: str = ""  # a class's own group in full ("Physics — Year 1"): its heading may show only "Physics"
 
     @property
     def left(self) -> int:
@@ -94,6 +95,9 @@ def table(doc: Document, kind: str) -> Table:
     clashes = set() if ops.data_problems(doc) else {(p.course_id, p.term, p.day) for p, _ in placement_conflicts(doc)}
     of = _groups(doc, kind)
     lines = {i: Line(i, name, blocked=views.blocked(doc, (kind, i))) for i, name in _names(doc, kind, of).items()}
+    if kind == "class":
+        for i, ln in lines.items():
+            ln.group = doc.epgs[doc.eps[i].epg_id].name
     key = {"class": lambda c: c.ep_id, "teacher": lambda c: c.teacher_id}.get(kind)
     placed = Counter()
     for p in doc.placements:

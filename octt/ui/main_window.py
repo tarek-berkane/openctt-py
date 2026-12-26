@@ -1111,7 +1111,8 @@ class MainWindow(QMainWindow):
                        (tr("Put the picked lesson in the best, second or third place"), "1 / 2 / 3"),
                        (tr("Cancel picking a lesson"), "Esc"),
                        (tr("Take the selected lesson off the grid"), "Del"),
-                       (tr("Edit the course of a lesson"), tr("Double-click"))]
+                       (tr("Edit the course of a lesson"), tr("Double-click")),
+                       (tr("Select a row of the overview"), tr("Ctrl+click"))]
 
     def show_shortcuts(self):
         dlg = QDialog(self)
