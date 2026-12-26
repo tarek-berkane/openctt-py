@@ -154,10 +154,11 @@ def test_a_name_against_the_reading_direction_keeps_its_number_on_the_right_side
     d.teachers[1].name = "أحمد بن علي"
     d.rooms[1].name = "قاعة"
     w = window(d)
-    assert w.teachers.item(0).text() == "\u2068أحمد بن علي\u2069  · 5 to place"
+    arabic, latin = w.teachers.item(1), w.teachers.item(0)
+    assert arabic.text() == "\u2068أحمد بن علي\u2069  · 5 to place"
     assert views.title(d, ("room", 1)) == "Room \u2068قاعة\u2069 (30 seats)"
     w.filter.setText("أحمد")  # the marks are for display only: the filter works on the bare name
-    assert not w.teachers.item(0).isHidden() and w.teachers.item(1).isHidden()
+    assert not arabic.isHidden() and latin.isHidden()
 
 
 def test_new_document_dialog_says_where_days_can_be_changed_later():
@@ -168,16 +169,16 @@ def test_new_document_dialog_says_where_days_can_be_changed_later():
             assert any(where in l.text() for l in dlg.findChildren(QLabel))
 
 
-def test_banner_and_hints_name_the_real_menu_entries_in_each_language():
+def test_banner_offers_buttons_in_each_language():
     w = window()
     try:
         w.set_language("fr")
-        assert "Données ▸ Ajouter un groupe" in w.banner.text()
+        assert "tableur" in w.banner.text() and w.hint_btns[0].text() == "Ajouter un groupe…"
         entries = [a.text().replace("&", "") for m in w.menuBar().actions() if m.text().replace("&", "") == "Données"
                    for a in m.menu().actions()]
-        assert "Ajouter un groupe" in entries  # the hint matches what the menu really says
+        assert "Ajouter un groupe" in entries  # the button is named like the menu entry
         w.set_language("ar")
-        assert "البيانات ◂ إضافة مجموعة" in w.banner.text()
+        assert w.hint_btns[0].text() == "إضافة مجموعة…" and w.hint_btns[2].isVisible()
     finally:
         language.apply("en")
 

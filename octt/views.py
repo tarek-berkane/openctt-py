@@ -3,13 +3,22 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """What each timetable view (class / teacher / room) shows. Pure functions, no Qt."""
-from octt.i18n import N_, iso, menu_path, t as tr
+import re
+import unicodedata
+
+from octt.i18n import N_, iso, t as tr
 from octt.model import Document, Placement, Slot
 from octt.rules.hard import fits_room
 
 PALETTE = ["#cfe8ff", "#ffe5b4", "#d5f5d0", "#f8d0e0", "#e2d4f5", "#fff3b0",
            "#c9f0ee", "#f6d6c4", "#dde6b8", "#d9d9f2", "#f2cfcf", "#cfe5d4"]
 View = tuple[str, int]  # ("class" | "teacher" | "room", id)
+
+
+def sort_key(name: str) -> list:
+    """The order people expect in a list: accents and capitals ignored, "Room 9" before "Room 10"."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).casefold()
+    return [(0, int(x), "") if x.isdecimal() else (1, 0, x) for x in re.split(r"(\d+)", plain.strip()) if x]
 
 
 def color(course_id: int) -> str:
@@ -94,20 +103,27 @@ def progress(doc: Document) -> tuple[int, int]:
 def next_step(doc: Document) -> str | None:
     """The one thing a user most likely wants to do next, or None when nothing is pending."""
     if not doc.epgs:
-        return tr("Start by adding a group (a grade or faculty): {where}", where=menu_path(N_("&Data"), N_("Add &group")))
+        return tr("Start by adding a group (a grade or faculty), or paste your classes from a spreadsheet.")
     if not doc.eps:
-        return tr("Add a class to the group: {where}", where=menu_path(N_("&Data"), N_("Add &class")))
+        return tr("Next: add the classes of your groups.")
     if not doc.teachers:
-        return tr("Add your teachers: {where}", where=menu_path(N_("&Data"), N_("Add &teacher")))
+        return tr("Next: add your teachers.")
     if not doc.rooms:
-        return tr("Add your rooms: {where}", where=menu_path(N_("&Data"), N_("Add &room")))
+        return tr("Next: add your rooms.")
     if not doc.courses:
-        return tr("Add courses: {where}", where=menu_path(N_("&Data"), N_("Add c&ourse")))
+        return tr("Next: add the courses: who teaches what to which class.")
     left = sum(max(doc.unallocated(c), 0) for c in doc.courses)
     if left:
-        return tr("{n} lesson(s) still to place in total — drag them onto the grid, or use {where}", n=left,
-              where=menu_path(N_("&Tools"), N_("&Solve automatically…")))
+        return tr("{n} lesson(s) still to place in total: drag them onto the grid, or let the solver do it.", n=left)
     return None
+
+
+def next_kind(doc: Document) -> str | None:
+    """What next_step is about: the kind of thing to add ("epg", "ep", ...), "solve", or None."""
+    for kind, table in (("epg", doc.epgs), ("ep", doc.eps), ("teacher", doc.teachers), ("room", doc.rooms), ("course", doc.courses)):
+        if not table:
+            return kind
+    return "solve" if any(doc.unallocated(c) > 0 for c in doc.courses) else None
 
 
 def preview(doc: Document, view: View, course_id: int) -> tuple[str, str]:

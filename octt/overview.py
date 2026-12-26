@@ -117,7 +117,8 @@ def table(doc: Document, kind: str) -> Table:
     used = {(p.room_id, p.term, p.day) for p in doc.placements}
     free = {(t, d): sum((t, d) not in r.blocked and (r.id, t, d) not in used for r in doc.rooms.values())
             for t in range(len(doc.terms)) for d in range(len(doc.days))}
-    return Table([Group(g, ls) for g, ls in groups.items()], free, clashes)
+    by = views.sort_key
+    return Table([Group(g, sorted(ls, key=lambda x: by(x.name))) for g, ls in sorted(groups.items(), key=lambda kv: by(kv[0]))], free, clashes)
 
 
 def _in_the_way(doc: Document, cid: int, slot: Slot) -> str:
@@ -129,8 +130,9 @@ def _in_the_way(doc: Document, cid: int, slot: Slot) -> str:
     return N_("C") if violations(doc, cid, *slot, rooms=False) else N_("R")
 
 
-def options(doc: Document, cid: int) -> dict[Slot, Option]:
-    """Every slot for one more lesson of the course: why not, or what it does to the preferences; the best three ranked."""
+def options(doc: Document, cid: int, src: Slot | None = None, only: int | None = None) -> dict[Slot, Option]:
+    """Every slot for one more lesson of the course (or for the one now at `src`): why not, or what it does to the preferences;
+    the best three ranked. `only` = the one room it may use (a room's own timetable)."""
     mine = [doc.courses[cid], *(doc.courses[i] for i in doc.courses[cid].hold_together)]
     teachers, eps = {c.teacher_id for c in mine}, {c.ep_id for c in mine}
     near = copy.copy(doc)  # only these people's preferences can change: scoring them alone gives the same difference, faster
@@ -141,11 +143,13 @@ def options(doc: Document, cid: int) -> dict[Slot, Option]:
     base, out = total(score(near)), {}
     for t in range(len(doc.terms)):
         for d in range(len(doc.days)):
-            _, add, errors = plan_place(doc, cid, t, d)
+            if (t, d) == src:
+                continue
+            lifted, add, errors = plan_place(doc, cid, t, d, src, only)
             if errors:
                 out[t, d] = Option(why=errors[0], letter=_in_the_way(doc, cid, (t, d)))
             else:
-                near.placements = here + add
+                near.placements = [p for p in here if p not in lifted] + add if lifted else here + add
                 out[t, d] = Option(cost=total(score(near)) - base, room=add[0].room_id)
     fits = sorted((o.cost, d, t) for (t, d), o in out.items() if not o.why)
     for i, (cost, d, t) in enumerate(fits[:3]):

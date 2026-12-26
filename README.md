@@ -16,9 +16,15 @@ make install                   # symlink `octt` into ~/.local/bin
 
 Try it on `examples/example_school.json`.
 
+## When not everything fits
+
+The solver places every lesson it can and lists the rest under **Not placed**, each with its reason (a teacher unavailable all week, no room big enough…) and a button that opens the teacher, class or course to change.
+
+**Room types**: give a room a type (Lab, Gym, Lecture hall… any word) and a course the type it needs. A course without a type gets an ordinary room, and a special one only when no ordinary room is free and big enough. To set many at once: **Data ▸ Manage data**, select the rows, *Set room type…*.
+
 ## Overview
 
-**View ▸ Overview** (F7) shows every class, teacher or room of the week on one screen, one per line. Pick a class to see where its next lesson fits (1, 2, 3 = best places), click a day to read the lessons of that day, double-click a line to open its full timetable. Colour marks what needs attention (conflicts, gaps), not subjects. Groups named `Physics — Year 1` and `Physics — Year 2` are gathered under `Physics`.
+**View ▸ Overview** (F7) shows every class, teacher or room of the week on one screen, one per line. Pick a class to see where its next lesson fits (1, 2, 3 = best places), click a day to read the lessons of that day, double-click a line to open its full timetable. Colour marks what needs attention (conflicts, gaps), not subjects. Groups named `Physics — Year 1` and `Physics — Year 2` are gathered under `Physics`. Drag a lesson along its row to move it.
 
 ## Crash recovery
 
@@ -36,7 +42,7 @@ In the Export dialog (PDF and HTML) pick your own `.html` template, or press **C
 |---|---|
 | `info` | counts, problems, soft penalty |
 | `check` | list hard-constraint problems; exit 1 if any |
-| `solve [-o OUT] [--scratch] [--time 20]` | solve and save; `--scratch` discards unlocked lessons first |
+| `solve [-o OUT] [--scratch] [--time 20] [--partial]` | solve and save; `--scratch` discards unlocked lessons first; `--partial` saves what fits, lists the rest and exits with 1 |
 | `convert FILE OUT` | any supported file → JSON |
 | `export FILE OUT [--kind class\|teacher\|room\|master] [--entity ID] [--lang en\|fr\|ar]` | report; format from the OUT extension (`.pdf` `.html` `.xlsx`) |
 | `set FILE [KEY=N \| w.KEY=N]` | change soft-constraint limits/weights; no pairs lists them |

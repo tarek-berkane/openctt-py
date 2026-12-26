@@ -14,18 +14,21 @@ same blocked slots) form a room class; y[u,t,d,c] = ... in a room of class c, an
 per-slot head count. Concrete rooms are handed out afterwards (_assign_rooms), which is what keeps a school
 with 60 identical classrooms from needing 60 variables per lesson and slot.
 Locked placements are never touched; keep=False only discards the unlocked ones.
+partial=True: when not everything can be placed, place as many lessons as possible and say what is left (Result.left).
 """
 import copy
 import os
+import random
 import threading
+import time
 from dataclasses import dataclass, field
 
 from ortools.sat.python import cp_model
 
-from octt.diagnose import explain
+from octt.diagnose import Left, explain, left as left_over
 from octt.i18n import iso, t as tr
 from octt.model import Document, Placement
-from octt.rules.hard import broken_hold_together, fits_room, violations
+from octt.rules.hard import broken_hold_together, fits_room, violations, wants_kind
 from octt.rules.soft import BLOCKS, BLOCKS_DEFAULT, WEIGHTS, defaults, score, total
 
 SCALE = 1000
@@ -39,6 +42,7 @@ class Result:
     removes: list[Placement] = field(default_factory=list)  # unlocked lessons discarded (keep=False)
     penalty: float | None = None  # soft score of the full resulting timetable
     breakdown: list[tuple[str, float]] = field(default_factory=list)  # (soft constraint key, penalty), biggest first
+    left: list[Left] = field(default_factory=list)  # partial=True: courses that did not get all their lessons, and why
 
     @property
     def ok(self) -> bool:
@@ -53,7 +57,7 @@ class Unit:
     slots: dict = field(default_factory=dict)  # (t, d) -> room classes with a free room there
 
 
-def _units(doc: Document):
+def _units(doc: Document, partial: bool = False):
     bad = [c for c in doc.courses.values() if broken_hold_together(doc, c)]
     if bad:
         return None, "\n".join(tr("{name}: bad hold-together list", name=c.name) for c in bad)
@@ -65,11 +69,39 @@ def _units(doc: Document):
                          if i not in seen and doc.unallocated(i) > 0]
         seen.update(m.id for m in members)
         lefts = {doc.unallocated(m.id) for m in members}
-        if len(lefts) > 1:
+        if len(lefts) > 1 and not partial:  # partial: what they still have in common; the odd lessons are left over
             names = ", ".join(f"{m.name} ({doc.unallocated(m.id)})" for m in members)
             return None, tr("Hold-together courses need the same number of lessons left: {names}", names=names)
-        units.append(Unit(members, c, lefts.pop()))
+        units.append(Unit(members, c, min(lefts)))
     return units, ""
+
+
+def _ordinary_rooms(work: Document, add: list[Placement], busy) -> None:
+    """The model sees rooms as interchangeable, so a lecture may land in a gym. When the course asked for no type of room
+    and an ordinary room is free in all its periods of that day, move it there (all together: one room per block)."""
+    taken = {k: set(v) for k, v in busy.items()}
+    for p in add:
+        taken.setdefault((p.term, p.day), set()).add(p.room_id)
+    before = {}  # the rooms a course already has that day: a lesson next to one of them stays with it
+    for p in work.placements:
+        before.setdefault((p.course_id, p.day), set()).add(p.room_id)
+    blocks = {}
+    for p in add:
+        blocks.setdefault((p.day, min((p.course_id, *work.courses[p.course_id].hold_together))), []).append(p)
+    for (day, cid), ps in blocks.items():
+        if not any(work.rooms[p.room_id].kind.strip() for p in ps) or wants_kind(work, cid) or \
+                any(p.room_id in before.get((cid, day), ()) for p in ps):
+            continue
+        slots = {(p.term, p.day) for p in ps}
+        room = next((r for r in sorted(work.rooms.values(), key=lambda r: (r.capacity, r.id))
+                     if not r.kind.strip() and fits_room(work, cid, r) and not slots & r.blocked
+                     and all(r.id not in taken[s] for s in slots)), None)
+        if room:
+            for p in ps:
+                taken[p.term, p.day].discard(p.room_id)
+            for p in ps:
+                p.room_id = room.id
+                taken[p.term, p.day].add(room.id)
 
 
 def _assign_rooms(work: Document, units, chosen, classes, busy) -> list[Placement]:
@@ -89,6 +121,109 @@ def _assign_rooms(work: Document, units, chosen, classes, busy) -> list[Placemen
         for m in u.members:
             day_rooms.setdefault((m.id, d), set()).add(r)
             out.append(Placement(m.id, t, d, r))
+    _ordinary_rooms(work, out, busy)
+    return out
+
+
+class _Board:
+    """New lessons put on the grid one by one (unit, slot), checked against each other. Used by _greedy."""
+
+    def __init__(self, units, free, fixed):
+        self.units, self.room_left = units, dict(free)
+        self.at = {}  # slot -> {unit index: room class}
+        self.who = [({c.teacher_id for c in u.members}, [(c.ep_id, c.group) for c in u.members]) for u in units]
+        self.left = [u.n for u in units]
+        # where each unit's courses, and its classes, already have lessons (placed before this solve)
+        self.own = [{s for s, cs in fixed.items() if any(c.id == m.id for c in cs for m in u.members)} for u in units]
+        self.cls = [{s for s, cs in fixed.items() if any(c.ep_id == m.ep_id for c in cs for m in u.members)} for u in units]
+
+    def clash(self, i: int, j: int) -> bool:
+        (ti, ei), (tj, ej) = self.who[i], self.who[j]
+        return bool(ti & tj) or any(a == b and (not g or not h or g == h) for a, g in ei for b, h in ej)
+
+    def room(self, i: int, s) -> int | None:
+        return next((c for c in self.units[i].slots[s] if self.room_left[(*s, c)] > 0), None)  # classes go from small to large
+
+    def fits(self, i: int, s) -> bool:
+        here = self.at.get(s, {})
+        return i not in here and self.room(i, s) is not None and not any(self.clash(i, j) for j in here)
+
+    def put(self, i: int, s) -> None:
+        c = self.room(i, s)
+        self.at.setdefault(s, {})[i] = c
+        self.room_left[(*s, c)] -= 1
+        self.left[i] -= 1
+
+    def lift(self, i: int, s) -> None:
+        self.room_left[(*s, self.at[s].pop(i))] += 1
+        self.left[i] += 1
+
+    def best(self, i: int, but=None):
+        """The slot that keeps the course's and the class's lessons side by side, early in the day; None if none is open."""
+        def cost(s):
+            t, d = s
+            sides = [(t - 1, d), (t + 1, d)]
+            near = [self.at.get(z, {}) for z in sides]
+            day = any(z[1] == d for z in self.own[i]) or any(i in v for (_, dd), v in self.at.items() if dd == d)
+            return (0 if any(i in v for v in near) or self.own[i] & set(sides) else 2 if day else 1,
+                    not self.cls[i] & set(sides) and not any(a == b for v in near for j in v for a, _ in self.who[i][1] for b, _ in self.who[j][1]), t)
+        return min((s for s in self.units[i].slots if s != but and self.fits(i, s)), key=cost, default=None)
+
+    def make_room(self, i: int) -> bool:
+        """Put one more lesson of `i` by moving a single other lesson out of its way."""
+        for s in self.units[i].slots:
+            here = self.at.get(s, {})
+            if i in here:
+                continue
+            block = [j for j in here if self.clash(i, j)]
+            if not block and self.room(i, s) is None:
+                block = [j for j, c in here.items() if c in self.units[i].slots[s]]  # any one of them frees a room
+            elif len(block) != 1:
+                continue
+            for j in block:
+                self.lift(j, s)
+                if self.fits(i, s):
+                    self.put(i, s)
+                    if (to := self.best(j, but=s)) is not None:
+                        self.put(j, to)
+                        return True
+                    self.lift(i, s)
+                self.put(j, s)
+        return False
+
+
+def _greedy(units, free, fixed, bound: int, seconds: float, stop) -> tuple[list, int]:
+    """A timetable by hand: the tightest courses first, with small repairs, from several orders until no more than `bound`
+    lessons are left out or the time is up. -> ([(unit, t, d, room class)], lessons left out)."""
+    rnd, end, best = random.Random(0), time.monotonic() + seconds, None
+    slack = [len(u.slots) - u.n for u in units]
+    hard = [0.0] * len(units)  # units left out in earlier rounds go first in the next
+    while True:
+        b = _Board(units, free, fixed)
+        for i in sorted(range(len(units)), key=lambda i: slack[i] - hard[i] + (rnd.random() * 4 if best else 0)):
+            while b.left[i] > 0:
+                if (s := b.best(i)) is not None:
+                    b.put(i, s)
+                elif not b.make_room(i):
+                    hard[i] += 5
+                    break
+        gone = sum(n * len(u.members) for n, u in zip(b.left, units))
+        if best is None or gone < best[1]:
+            best = [(i, *s, c) for s, v in b.at.items() for i, c in v.items()], gone
+        if best[1] <= bound or time.monotonic() > end or (stop is not None and stop.is_set()):
+            return best
+
+
+def _least_left(units) -> int:
+    """A number of lessons that certainly cannot be placed: courses with too few slots, or whose teacher has too few."""
+    by_teacher = {}
+    for u in units:
+        by_teacher.setdefault(u.leader.teacher_id, []).append(u)
+    out = 0
+    for tid, us in by_teacher.items():
+        alone = sum(max(0, u.n - len(u.slots)) * len(u.members) for u in us)
+        slots = set().union(*(u.slots for u in us))  # one lesson at a time
+        out += max(alone, (sum(u.n for u in us) - len(slots)) * min(len(u.members) for u in us))
     return out
 
 
@@ -99,22 +234,23 @@ def solve(doc: Document, keep: bool = True, time_limit: float = 30.0, params: di
 
 def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: float = 30.0, params: dict | None = None,
                weights: dict | None = None, stop: threading.Event | None = None, progress=None, found=None,
-               spread: float = 0.1) -> list[Result]:
+               spread: float = 0.1, partial: bool = False) -> list[Result]:
     """Up to `count` different timetables, best-first as found: each later one must move at least `spread`
     (a fraction) of the new lessons to another slot compared with every earlier one.
     keep=True: placed lessons stay and only the unallocated ones are solved; False: unlocked lessons are discarded.
     `time_limit` is per solution. `progress(penalty)` fires on every improvement, `found(result)` per finished solution
-    (both from the solver thread). Failure is always a single non-ok Result."""
+    (both from the solver thread). Failure is always a single non-ok Result.
+    partial=True: a course that cannot get all its lessons does not stop the others; see Result.left."""
     P, W = {**defaults(doc), **doc.params, **(params or {})}, {**WEIGHTS, **doc.weights, **(weights or {})}
     work = copy.deepcopy(doc)
     removes = [] if keep else [p for p in work.placements if not p.locked]
     if not keep:
         work.placements = [p for p in work.placements if p.locked]
-    units, err = _units(work)
+    units, err = _units(work, partial)
     if units is None:
         return [Result("INVALID", err)]
     if not units:
-        res = Result("OPTIMAL", tr("Nothing to place."), [], removes, total(score(work, P, W)))
+        res = Result("OPTIMAL", tr("Nothing to place."), [], removes, total(score(work, P, W)), left=left_over(work) if partial else [])
         return [res]
     T, D = len(work.terms), len(work.days)
     cells = [(t, d) for t in range(T) for d in range(D)]
@@ -154,15 +290,16 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
             stuck.append(tr("{course}: {n} lesson(s) but only {slots} possible slot(s)",
                            course=iso(f"{u.leader.name} {u.leader.group}".strip()), n=u.n, slots=len(u.slots))
                          + (f" — {top}" if top else ""))
-    if stuck:
+    if stuck and not partial:
         return [Result("INFEASIBLE", tr("Not enough possible slots:") + "\n" + "\n".join(stuck))]
     short = explain(work, units)
-    if short:
+    if short and not partial:
         return [Result("INFEASIBLE", tr("Not enough capacity:") + "\n" + "\n".join(short))]
 
     m = cp_model.CpModel()
     x, y, wanted = {}, {}, {}
     on = []  # one assumption literal per unit, so an infeasible model can name a culprit set
+    miss = []  # lessons of the unit that stay unplaced: 0 unless partial, and then only as few as possible
     for i, u in enumerate(units):
         for (t, d), cs in u.slots.items():
             x[i, t, d] = m.NewBoolVar(f"x{i}_{t}_{d}")
@@ -176,7 +313,9 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
                 wanted.setdefault((t, d, c), []).append(y[i, t, d, c])
         a = m.NewBoolVar(f"on{i}")
         on.append(a)
-        m.Add(sum(x[i, t, d] for t, d in u.slots) == u.n).OnlyEnforceIf(a)
+        miss.append(m.NewIntVar(0, u.n, f"miss{i}"))
+        m.Add(sum(x[i, t, d] for t, d in u.slots) + miss[i] == u.n)
+        m.Add(miss[i] == 0).OnlyEnforceIf(a)
     m.AddAssumptions(on)
 
     # --- pairwise hard constraints between new lessons ------------------------------------------
@@ -199,7 +338,7 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
                 m.AddAtMostOne(w + [x[i, t, d] for i in gu if (i, t, d) in x])
 
     # --- soft constraints -> objective ------------------------------------------------------------
-    def add_soft():
+    def add_soft(all_placed: bool):
         cost = []
 
         def pen(key):  # a penalty variable that minimisation keeps at 0 unless forced
@@ -255,11 +394,8 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
                             v = pen("student_gaps")
                             between = sum(1 - occ[k, d] for k in range(a + 1, b))
                             m.Add(v >= occ[a, d] + occ[b, d] + between - (b - a))
-                    pref = Pe["student_start"] - 1
-                    v = pen("student_start")
-                    for t in range(min(pref, T)):
-                        m.Add(v >= occ[t, d])
-                    m.Add(v >= used[d] - (occ[pref, d] if pref < T else 0))
+                    v = pen("student_start")  # the day has lessons, but none by the latest first period
+                    m.Add(v >= used[d] - sum(occ[t, d] for t in range(min(Pe["student_start"], T))))
 
         for i, u in enumerate(units):
             for c in u.members:
@@ -269,7 +405,11 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
                 mine_fixed = [p for p, cc in placed if cc.id == c.id]
                 fixed = {(p.term, p.day) for p in mine_fixed}
                 occ = {(t, d): occ_var([x[i, t, d]] if (i, t, d) in x else [], (t, d) in fixed) for t, d in cells}
-                ok = pen("course_blocks").Not()
+                ok = [pen("course_blocks").Not()]
+                if not all_placed:  # the rule only judges a course that got all its lessons
+                    full = m.NewBoolVar("full")
+                    m.Add(miss[i] >= 1).OnlyEnforceIf(full.Not())
+                    ok.append(full)
                 used = []
                 for d in range(D):
                     ud = m.NewBoolVar("cused")
@@ -321,23 +461,42 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
                 for i, u in enumerate(units) for (t, d), cs in u.slots.items() if solver.Value(x[i, t, d])]
 
     # phase 1: any timetable that satisfies the hard rules. On big schools the optimiser cannot find one
-    # on its own within a sensible time, but it improves quickly once it is handed this as a hint.
-    solver, name = run(first_only=True)
-    if name not in ("OPTIMAL", "FEASIBLE"):
-        if name != "INFEASIBLE":
-            return [Result(name, tr("No solution found in the time limit."))]
-        core = set(solver.SufficientAssumptionsForInfeasibility())
-        lines = [f"{c.name} {c.group}".strip() + f" ({work.teachers[c.teacher_id].name}, {work.eps[c.ep_id].name})"
-                 for u, a in zip(units, on) if a.Index() in core for c in u.members]
-        msg = tr("No complete timetable satisfies the hard constraints.")
-        if lines:
-            msg += "\n" + tr("These lessons cannot all be placed together; one of them has to change:") + "\n" \
-                   + "\n".join(lines[:12]) + ("\n" + tr("… and {n} more", n=len(lines) - 12) if len(lines) > 12 else "")
-        return [Result(name, msg)]
-    first = read(solver)
+    # on its own within a sensible time, but it improves quickly once it is handed this as a hint. Building one
+    # by hand takes milliseconds; only when that leaves lessons out is the solver asked.
+    bound = _least_left(units)
+    first, gone_first = _greedy(units, free, here, bound, min(3.0, time_limit / 4), stop)
+    strict = not (stuck or short)  # (else counting has already shown that a complete timetable is impossible)
+    if strict and gone_first:
+        solver, name = run(first_only=True)
+        strict = name in ("OPTIMAL", "FEASIBLE")
+        if strict:
+            first = read(solver)
+        if not strict and not partial:
+            if name != "INFEASIBLE":
+                return [Result(name, tr("No solution found in the time limit."))]
+            core = set(solver.SufficientAssumptionsForInfeasibility())
+            lines = [f"{c.name} {c.group}".strip() + f" ({work.teachers[c.teacher_id].name}, {work.eps[c.ep_id].name})"
+                     for u, a in zip(units, on) if a.Index() in core for c in u.members]
+            msg = tr("No complete timetable satisfies the hard constraints.")
+            if lines:
+                msg += "\n" + tr("These lessons cannot all be placed together; one of them has to change:") + "\n" \
+                       + "\n".join(lines[:12]) + ("\n" + tr("… and {n} more", n=len(lines) - 12) if len(lines) > 12 else "")
+            return [Result(name, msg)]
     m.ClearAssumptions()  # assumptions pin CP-SAT to one thread; the optimisation wants all of them
-    m.AddBoolAnd(on)
-    add_soft()
+    if strict:
+        m.AddBoolAnd(on)
+    else:  # leave out as few lessons as possible, then never more than that
+        gone = sum(len(u.members) * v for u, v in zip(units, miss))
+        if gone_first > bound:  # maybe not the best possible: let the solver try
+            m.Minimize(gone)
+            for i, t, d, _ in first:
+                m.AddHint(x[i, t, d], 1)
+            solver, name = run()
+            if name in ("OPTIMAL", "FEASIBLE") and round(solver.ObjectiveValue()) < gone_first:
+                first, gone_first = read(solver), round(solver.ObjectiveValue())
+            m.ClearHints()
+        m.Add(gone <= gone_first)
+    add_soft(strict)
     for i, t, d, c in first:
         m.AddHint(x[i, t, d], 1)
 
@@ -368,10 +527,13 @@ def solve_many(doc: Document, keep: bool = True, count: int = 1, time_limit: flo
         by_key = {}
         for q in pens:
             by_key[q.key] = by_key.get(q.key, 0) + q.amount
-        res = Result(name, "", add, removes, total(pens), sorted(by_key.items(), key=lambda kv: -kv[1]))
+        res = Result(name, "\n".join(short), add, removes, total(pens), sorted(by_key.items(), key=lambda kv: -kv[1]),
+                     left_over(final) if partial else [])
         results.append(res)
         if found:
             found(res)
         mine = [x[i, t, d] for i, t, d, _ in chosen]
+        if not mine:
+            break  # nothing could be placed: there is no second timetable to look for
         m.Add(sum(mine) <= len(mine) - min(len(mine), max(1, round(len(mine) * spread))))
     return results

@@ -291,6 +291,96 @@ def test_error_colour_follows_the_theme_and_valid_cells_carry_a_tick():
     assert white >= 4  # the white tick strokes in the corner
 
 
+def kinds_of(w):
+    from octt.ui.main_window import KIND
+    return [w.tree.topLevelItem(i).data(0, KIND) for i in range(w.tree.topLevelItemCount())]
+
+
+def test_tree_gathers_years_sorts_names_and_puts_empty_groups_aside():
+    from octt.model import Document, Ep, Epg, Room, Teacher
+    from octt.ui.main_window import HEAD
+    d = Document(epgs={1: Epg(1, "Physics — Year 2"), 2: Epg(2, "Physics — Year 1"), 3: Epg(3, "Law"), 4: Epg(4, "Empty")},
+                 eps={1: Ep(1, "P2", 1), 2: Ep(2, "P1", 2), 3: Ep(3, "L10", 3), 4: Ep(4, "L9", 3)},
+                 teachers={1: Teacher(1, "Zoé"), 2: Teacher(2, "Élise"), 3: Teacher(3, "Fred")},
+                 rooms={1: Room(1, "Room 10", 9), 2: Room(2, "Room 9", 9)})
+    w = window(d)
+    assert kinds_of(w) == [("epg", 3), (HEAD, "Physics"), (HEAD, "")]
+    law, physics, empty = (w.tree.topLevelItem(i) for i in range(3))
+    assert [law.child(i).text(0) for i in range(2)] == ["L9", "L10"]
+    assert [physics.child(i).text(0) for i in range(2)] == ["Year 1", "Year 2"] and physics.child(0).toolTip(0) == "Physics — Year 1"
+    assert empty.text(0) == "Groups without classes (1)" and not empty.isExpanded() and physics.isExpanded()
+    assert [w.teachers.item(i).text() for i in range(3)] == ["Élise", "Fred", "Zoé"] and w.rooms.item(0).text().startswith("Room 9")
+    w.tree.setCurrentItem(physics)  # a heading is nothing to edit or delete
+    assert w._current() is None and w._group_id() is None
+    w.tree.setCurrentItem(empty.child(0))
+    assert w._group_id() == 4
+
+
+def test_editing_keeps_folded_branches_folded_and_big_files_start_folded():
+    from octt import ops
+    from tests.fake_school import fake_school
+    w = window(demo())
+    top = w.tree.topLevelItem(0)
+    assert top.isExpanded()
+    top.setExpanded(False)
+    assert w.apply("x", lambda d: ops.add_ep(d, 1, "5C"))
+    assert not w.tree.topLevelItem(0).isExpanded()
+    w = window(fake_school(60))
+    assert sum(w.tree.topLevelItem(i).isExpanded() for i in range(w.tree.topLevelItemCount())) <= 1  # only the one on screen
+    w.show_view(("class", 40))
+    assert w.view == ("class", 40) and w.tree.currentItem().parent().isExpanded()
+
+
+def test_banner_buttons_do_what_the_banner_says():
+    w = window()
+    shown_btns = lambda: [b.text() for b in w.hint_btns if b.isVisible()]
+    assert shown_btns() == ["Add group…", "Paste from a spreadsheet…", "Open an example"]
+    w.hint_btns[2].click()
+    assert w.doc.courses and shown_btns() == ["Solve automatically…"]
+
+
+def test_picked_lesson_shows_ranked_cells_and_number_keys_place_it():
+    w = window(demo())
+    w.todo.pick(1)
+    st = w.grid.dnd
+    assert w.grid.armed and sorted(st.ranks.values()) == [1, 2, 3] and not set(st.ranks) & set(st.bad)
+    best = next(s for s, r in st.ranks.items() if r == 1)
+    w.grid.grab()
+    QTest.keyClick(w.grid, Qt.Key_1)
+    assert (w.doc.placements[-1].term, w.doc.placements[-1].day) == best
+
+
+def test_missed_preferences_are_one_line_per_rule_until_opened():
+    from octt.model import Placement
+    from octt.ui.problems import PREF, RULE
+    d = demo()
+    d.params["student_start"] = 1
+    d.placements[:] = [Placement(1, 1, 0, 1), Placement(1, 1, 1, 1), Placement(3, 1, 2, 1)]
+    w = window(d)
+    w.problems.show_kind(PREF)
+    p = w.problems
+    n = sum(r.key == "student_start" for r in p.rows)
+    i = next(i for i, r in enumerate(p.shown) if r.key == "student_start")
+    assert n == 3 and p.shown[i].kind == RULE and "3 case" in p.shown[i].who and p.shown[i].cost == "3"
+    p._go(i)
+    assert [r.kind for r in p.shown[i + 1:i + 4]] == [PREF] * 3
+    p._go(i)
+    assert len(p.shown) < n + 1
+
+
+def test_stacked_lessons_show_their_class():
+    from octt.model import Course, Placement
+    d = demo()
+    d.courses[1].hold_together, d.courses[3].hold_together = [3], [1]
+    d.placements[:] = [Placement(1, 0, 0, 1), Placement(3, 0, 0, 1)]
+    w = window(d)
+    w.show_view(("teacher", 1))
+    before = w.grid.grab().toImage()
+    d.eps[1].name = "ZZZZ"
+    w.refresh()
+    assert w.grid.grab().toImage() != before  # the class name is drawn even though two lessons share the cell
+
+
 if __name__ == "__main__":
     import os
     import sys

@@ -70,7 +70,7 @@ def test_views_switch_with_tabs_and_show_the_right_lessons():
     w.tabs.setCurrentIndex(1)  # teachers: first one auto-selected
     assert w.view == ("teacher", 1) and w.title_lbl.text() == "Ada Lovelace" and w.todo.count() == 5
     w.tabs.setCurrentIndex(2)
-    assert w.view == ("room", 1) and "R101" in w.title_lbl.text()
+    assert w.view == ("room", 2) and "Lab" in w.title_lbl.text()
     w.tabs.setCurrentIndex(0)
     assert w.view == ("class", 1)
     assert w.items[3].text(0) == "Math  · 3 to place" and w.teachers.item(0).text() == "Ada Lovelace  · 5 to place"
@@ -102,7 +102,7 @@ def test_room_view_forces_the_room():
     assert w.view == ("room", 3)
     drop(w, w.grid, 3, None, 1, 0)  # Math 5B dropped on R102's grid
     assert d.placements[-1].room_id == 3
-    w.rooms.setCurrentRow(1)  # the lab: 22 students do not fit
+    w.rooms.setCurrentRow(0)  # the lab: 22 students do not fit
     drop(w, w.grid, 1, None, 2, 2)
     assert "suitable" in w.statusBar().currentMessage() and len(d.placements) == 2
 

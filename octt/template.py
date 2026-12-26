@@ -19,7 +19,7 @@ import mimetypes
 import re
 from dataclasses import dataclass
 from html import escape
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from octt.i18n import t as tr
 
@@ -132,12 +132,22 @@ _SRC = re.compile(r"""(\bsrc\s*=\s*)(["'])([^"']+)\2|(url\(\s*)(["']?)([^)"']+)\
 
 
 def inline_assets(html: str, base: Path) -> str:
-    """Replace relative image/url() references by data: URIs, so the exported file does not depend on the template folder."""
+    """Replace relative image/url() references by data: URIs, so the exported file does not depend on the template folder.
+    Only files inside that folder are read. Call it on the template's own text, before any name is filled in."""
+    root = base.resolve()
+
     def sub(m: re.Match) -> str:
         ref = m.group(3) or m.group(6)
         if re.match(r"^(?:[a-z][a-z0-9+.-]*:|#|//)", ref, re.I):
             return m.group(0)  # data:, http:, anchors, ...
-        f = (base / ref).resolve()
+        if ref.startswith(("/", "\\")) or PureWindowsPath(ref).drive:
+            return m.group(0)  # absolute or network path: not even looked at
+        try:
+            f = (root / ref).resolve()
+        except (OSError, ValueError):
+            return m.group(0)
+        if not f.is_relative_to(root):  # ../ or a link out of the template's folder
+            return m.group(0)
         mime = mimetypes.guess_type(f.name)[0] or ""
         if not mime.startswith(("image/", "font/")):  # a template must not be able to pull a key file or a password list into the export
             return m.group(0)

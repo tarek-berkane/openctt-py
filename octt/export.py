@@ -47,7 +47,9 @@ def compose(pages: list[Page], st: Style, meta: dict | None = None) -> tuple[str
               "lang": language(), "dir": "rtl" if is_rtl() else "ltr"}
     bodies = [restyle(p.body, st) for p in pages]
     content = restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st)
-    return template.inline_assets(template.render(tpl, pages, bodies, content, values), tpl.base), tpl.is_page
+    page = tpl.is_page
+    tpl.text = template.inline_assets(tpl.text, tpl.base)  # before the names go in: a course called "url(x.png)" reads no file
+    return template.render(tpl, pages, bodies, content, values), page
 
 
 def default_css(st: Style) -> str:
@@ -55,6 +57,16 @@ def default_css(st: Style) -> str:
     line = "1px solid #888" if st.borders else "0"
     return (f"<style>body{{font-family:{fonts};font-size:{st.size or 10:g}pt}}table{{border-collapse:collapse}}"
             f"td,th{{border:{line};padding:4px;vertical-align:top}}h2{{margin-top:2em}}</style>")
+
+
+NO_SCRIPTS = ('<meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'; '
+              "frame-src 'none'; base-uri 'none'; form-action 'none'\">")
+
+
+def _no_scripts(html: str) -> str:
+    """The policy goes before anything the template says, with no attempt to skip its comments or doctype: a script hidden
+    between them would run first. Browsers ignore the template's own, later doctype."""
+    return "<!doctype html>" + NO_SCRIPTS + html.lstrip("\ufeff")
 
 
 def _into_head(html: str, snippet: str) -> str:
@@ -170,7 +182,7 @@ def write_html(pages: list[Page], path: str, st: Style = Style(), meta: dict | N
             html = _into_head(html, '<meta charset="utf-8">' + css)
         else:
             html = f'<!doctype html><html dir="{"rtl" if is_rtl() else "ltr"}"><meta charset="utf-8"><title>{pages[0].title}</title>{css}<body>{html}'
-        Path(path).write_text(html, encoding="utf-8")
+        Path(path).write_text(_no_scripts(html), encoding="utf-8")
         return
     body = restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st)
     Path(path).write_text(

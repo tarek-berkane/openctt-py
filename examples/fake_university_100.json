@@ -2718,217 +2718,253 @@
    "id": 1,
    "name": "Amphi 1",
    "capacity": 241,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "2": {
    "id": 2,
    "name": "Amphi 2",
    "capacity": 139,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "3": {
    "id": 3,
    "name": "Amphi 3",
    "capacity": 180,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "4": {
    "id": 4,
    "name": "Amphi 4",
    "capacity": 172,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "5": {
    "id": 5,
    "name": "Amphi 5",
    "capacity": 286,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "6": {
    "id": 6,
    "name": "Amphi 6",
    "capacity": 246,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "7": {
    "id": 7,
    "name": "Amphi 7",
    "capacity": 139,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "8": {
    "id": 8,
    "name": "Amphi 8",
    "capacity": 295,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lecture hall"
   },
   "9": {
    "id": 9,
    "name": "Gym 1",
    "capacity": 61,
-   "blocked": []
+   "blocked": [],
+   "kind": "Gym"
   },
   "10": {
    "id": 10,
    "name": "Gym 2",
    "capacity": 80,
-   "blocked": []
+   "blocked": [],
+   "kind": "Gym"
   },
   "11": {
    "id": 11,
    "name": "Gym 3",
    "capacity": 79,
-   "blocked": []
+   "blocked": [],
+   "kind": "Gym"
   },
   "12": {
    "id": 12,
    "name": "Gym 4",
    "capacity": 68,
-   "blocked": []
+   "blocked": [],
+   "kind": "Gym"
   },
   "13": {
    "id": 13,
    "name": "Lab 1",
    "capacity": 27,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "14": {
    "id": 14,
    "name": "Lab 2",
    "capacity": 25,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "15": {
    "id": 15,
    "name": "Lab 3",
    "capacity": 23,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "16": {
    "id": 16,
    "name": "Lab 4",
    "capacity": 20,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "17": {
    "id": 17,
    "name": "Lab 5",
    "capacity": 17,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "18": {
    "id": 18,
    "name": "Lab 6",
    "capacity": 26,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "19": {
    "id": 19,
    "name": "Lab 7",
    "capacity": 27,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "20": {
    "id": 20,
    "name": "Lab 8",
    "capacity": 23,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "21": {
    "id": 21,
    "name": "Lab 9",
    "capacity": 28,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "22": {
    "id": 22,
    "name": "Lab 10",
    "capacity": 30,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "23": {
    "id": 23,
    "name": "Lab 11",
    "capacity": 20,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "24": {
    "id": 24,
    "name": "Lab 12",
    "capacity": 30,
-   "blocked": []
+   "blocked": [],
+   "kind": "Lab"
   },
   "25": {
    "id": 25,
    "name": "Computer lab 1",
    "capacity": 24,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "26": {
    "id": 26,
    "name": "Computer lab 2",
    "capacity": 28,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "27": {
    "id": 27,
    "name": "Computer lab 3",
    "capacity": 27,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "28": {
    "id": 28,
    "name": "Computer lab 4",
    "capacity": 26,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "29": {
    "id": 29,
    "name": "Computer lab 5",
    "capacity": 23,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "30": {
    "id": 30,
    "name": "Computer lab 6",
    "capacity": 21,
-   "blocked": []
+   "blocked": [],
+   "kind": "Computer lab"
   },
   "31": {
    "id": 31,
    "name": "Studio 1",
    "capacity": 28,
-   "blocked": []
+   "blocked": [],
+   "kind": "Studio"
   },
   "32": {
    "id": 32,
    "name": "Studio 2",
    "capacity": 25,
-   "blocked": []
+   "blocked": [],
+   "kind": "Studio"
   },
   "33": {
    "id": 33,
    "name": "Studio 3",
    "capacity": 30,
-   "blocked": []
+   "blocked": [],
+   "kind": "Studio"
   },
   "34": {
    "id": 34,
    "name": "Studio 4",
    "capacity": 21,
-   "blocked": []
+   "blocked": [],
+   "kind": "Studio"
   },
   "35": {
    "id": 35,
    "name": "B101",
    "capacity": 44,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "36": {
    "id": 36,
    "name": "C102",
    "capacity": 61,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "37": {
    "id": 37,
@@ -2951,25 +2987,29 @@
      7,
      3
     ]
-   ]
+   ],
+   "kind": ""
   },
   "38": {
    "id": 38,
    "name": "B104",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "39": {
    "id": 39,
    "name": "C105",
    "capacity": 39,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "40": {
    "id": 40,
    "name": "A106",
    "capacity": 54,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "41": {
    "id": 41,
@@ -2992,103 +3032,120 @@
      7,
      2
     ]
-   ]
+   ],
+   "kind": ""
   },
   "42": {
    "id": 42,
    "name": "C108",
    "capacity": 55,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "43": {
    "id": 43,
    "name": "A109",
    "capacity": 42,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "44": {
    "id": 44,
    "name": "B110",
    "capacity": 48,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "45": {
    "id": 45,
    "name": "C111",
    "capacity": 34,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "46": {
    "id": 46,
    "name": "A112",
    "capacity": 34,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "47": {
    "id": 47,
    "name": "B113",
    "capacity": 57,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "48": {
    "id": 48,
    "name": "C114",
    "capacity": 33,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "49": {
    "id": 49,
    "name": "A115",
    "capacity": 33,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "50": {
    "id": 50,
    "name": "B116",
    "capacity": 48,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "51": {
    "id": 51,
    "name": "C117",
    "capacity": 39,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "52": {
    "id": 52,
    "name": "A118",
    "capacity": 47,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "53": {
    "id": 53,
    "name": "B119",
    "capacity": 50,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "54": {
    "id": 54,
    "name": "C120",
    "capacity": 53,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "55": {
    "id": 55,
    "name": "A121",
    "capacity": 57,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "56": {
    "id": 56,
    "name": "B122",
    "capacity": 55,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "57": {
    "id": 57,
    "name": "C123",
    "capacity": 65,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "58": {
    "id": 58,
@@ -3111,205 +3168,239 @@
      7,
      3
     ]
-   ]
+   ],
+   "kind": ""
   },
   "59": {
    "id": 59,
    "name": "B125",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "60": {
    "id": 60,
    "name": "C126",
    "capacity": 38,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "61": {
    "id": 61,
    "name": "A127",
    "capacity": 48,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "62": {
    "id": 62,
    "name": "B128",
    "capacity": 65,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "63": {
    "id": 63,
    "name": "C129",
    "capacity": 60,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "64": {
    "id": 64,
    "name": "A130",
    "capacity": 48,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "65": {
    "id": 65,
    "name": "B131",
    "capacity": 46,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "66": {
    "id": 66,
    "name": "C132",
    "capacity": 45,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "67": {
    "id": 67,
    "name": "A133",
    "capacity": 65,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "68": {
    "id": 68,
    "name": "B134",
    "capacity": 37,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "69": {
    "id": 69,
    "name": "C135",
    "capacity": 40,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "70": {
    "id": 70,
    "name": "A136",
    "capacity": 62,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "71": {
    "id": 71,
    "name": "B137",
    "capacity": 61,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "72": {
    "id": 72,
    "name": "C138",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "73": {
    "id": 73,
    "name": "A139",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "74": {
    "id": 74,
    "name": "B140",
    "capacity": 65,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "75": {
    "id": 75,
    "name": "C141",
    "capacity": 35,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "76": {
    "id": 76,
    "name": "A142",
    "capacity": 65,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "77": {
    "id": 77,
    "name": "B143",
    "capacity": 45,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "78": {
    "id": 78,
    "name": "C144",
    "capacity": 42,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "79": {
    "id": 79,
    "name": "A145",
    "capacity": 56,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "80": {
    "id": 80,
    "name": "B146",
    "capacity": 63,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "81": {
    "id": 81,
    "name": "C147",
    "capacity": 47,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "82": {
    "id": 82,
    "name": "A148",
    "capacity": 33,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "83": {
    "id": 83,
    "name": "B149",
    "capacity": 53,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "84": {
    "id": 84,
    "name": "C150",
    "capacity": 62,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "85": {
    "id": 85,
    "name": "A151",
    "capacity": 43,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "86": {
    "id": 86,
    "name": "B152",
    "capacity": 45,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "87": {
    "id": 87,
    "name": "C153",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "88": {
    "id": 88,
    "name": "A154",
    "capacity": 49,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "89": {
    "id": 89,
    "name": "B155",
    "capacity": 31,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "90": {
    "id": 90,
    "name": "C156",
    "capacity": 57,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "91": {
    "id": 91,
    "name": "A157",
    "capacity": 60,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "92": {
    "id": 92,
@@ -3332,43 +3423,50 @@
      7,
      3
     ]
-   ]
+   ],
+   "kind": ""
   },
   "93": {
    "id": 93,
    "name": "C159",
    "capacity": 63,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "94": {
    "id": 94,
    "name": "A160",
    "capacity": 58,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "95": {
    "id": 95,
    "name": "B161",
    "capacity": 36,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "96": {
    "id": 96,
    "name": "C162",
    "capacity": 39,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "97": {
    "id": 97,
    "name": "A163",
    "capacity": 36,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "98": {
    "id": 98,
    "name": "B164",
    "capacity": 59,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   },
   "99": {
    "id": 99,
@@ -3391,13 +3489,15 @@
      7,
      1
     ]
-   ]
+   ],
+   "kind": ""
   },
   "100": {
    "id": 100,
    "name": "A166",
    "capacity": 44,
-   "blocked": []
+   "blocked": [],
+   "kind": ""
   }
  },
  "courses": {
@@ -3413,7 +3513,8 @@
    "hold_together": [
     2
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "2": {
    "id": 2,
@@ -3427,7 +3528,8 @@
    "hold_together": [
     1
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "3": {
    "id": 3,
@@ -3441,7 +3543,8 @@
    "hold_together": [
     4
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "4": {
    "id": 4,
@@ -3455,7 +3558,8 @@
    "hold_together": [
     3
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "5": {
    "id": 5,
@@ -3469,7 +3573,8 @@
    "hold_together": [
     6
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "6": {
    "id": 6,
@@ -3483,7 +3588,8 @@
    "hold_together": [
     5
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "7": {
    "id": 7,
@@ -3497,7 +3603,8 @@
    "hold_together": [
     8
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "8": {
    "id": 8,
@@ -3511,7 +3618,8 @@
    "hold_together": [
     7
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "9": {
    "id": 9,
@@ -3525,7 +3633,8 @@
    "hold_together": [
     10
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "10": {
    "id": 10,
@@ -3539,7 +3648,8 @@
    "hold_together": [
     9
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "11": {
    "id": 11,
@@ -3553,7 +3663,8 @@
    "hold_together": [
     12
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "12": {
    "id": 12,
@@ -3567,7 +3678,8 @@
    "hold_together": [
     11
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "13": {
    "id": 13,
@@ -3581,7 +3693,8 @@
    "hold_together": [
     14
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "14": {
    "id": 14,
@@ -3595,7 +3708,8 @@
    "hold_together": [
     13
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "15": {
    "id": 15,
@@ -3609,7 +3723,8 @@
    "hold_together": [
     16
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "16": {
    "id": 16,
@@ -3623,7 +3738,8 @@
    "hold_together": [
     15
    ],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "17": {
    "id": 17,
@@ -3658,7 +3774,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "18": {
    "id": 18,
@@ -3693,7 +3810,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "19": {
    "id": 19,
@@ -3728,7 +3846,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "20": {
    "id": 20,
@@ -3763,7 +3882,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "21": {
    "id": 21,
@@ -3798,7 +3918,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "22": {
    "id": 22,
@@ -3833,7 +3954,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "23": {
    "id": 23,
@@ -3868,7 +3990,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "24": {
    "id": 24,
@@ -3903,7 +4026,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "25": {
    "id": 25,
@@ -3938,7 +4062,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "26": {
    "id": 26,
@@ -3973,7 +4098,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "27": {
    "id": 27,
@@ -4008,7 +4134,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "28": {
    "id": 28,
@@ -4043,7 +4170,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "29": {
    "id": 29,
@@ -4078,7 +4206,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "30": {
    "id": 30,
@@ -4113,7 +4242,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "31": {
    "id": 31,
@@ -4125,7 +4255,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "32": {
    "id": 32,
@@ -4137,7 +4268,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "33": {
    "id": 33,
@@ -4149,7 +4281,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "34": {
    "id": 34,
@@ -4165,7 +4298,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "35": {
    "id": 35,
@@ -4177,7 +4311,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "36": {
    "id": 36,
@@ -4189,7 +4324,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "37": {
    "id": 37,
@@ -4201,7 +4337,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "38": {
    "id": 38,
@@ -4213,7 +4350,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "39": {
    "id": 39,
@@ -4225,7 +4363,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "40": {
    "id": 40,
@@ -4237,7 +4376,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "41": {
    "id": 41,
@@ -4249,7 +4389,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "42": {
    "id": 42,
@@ -4261,7 +4402,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "43": {
    "id": 43,
@@ -4273,7 +4415,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "44": {
    "id": 44,
@@ -4285,7 +4428,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "45": {
    "id": 45,
@@ -4297,7 +4441,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "46": {
    "id": 46,
@@ -4309,7 +4454,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "47": {
    "id": 47,
@@ -4321,7 +4467,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "48": {
    "id": 48,
@@ -4333,7 +4480,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "49": {
    "id": 49,
@@ -4345,7 +4493,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "50": {
    "id": 50,
@@ -4357,7 +4506,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "51": {
    "id": 51,
@@ -4369,7 +4519,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "52": {
    "id": 52,
@@ -4381,7 +4532,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "53": {
    "id": 53,
@@ -4393,7 +4545,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "54": {
    "id": 54,
@@ -4405,7 +4558,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "55": {
    "id": 55,
@@ -4417,7 +4571,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "56": {
    "id": 56,
@@ -4429,7 +4584,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "57": {
    "id": 57,
@@ -4441,7 +4597,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "58": {
    "id": 58,
@@ -4453,7 +4610,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "59": {
    "id": 59,
@@ -4469,7 +4627,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "60": {
    "id": 60,
@@ -4481,7 +4640,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "61": {
    "id": 61,
@@ -4493,7 +4653,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "62": {
    "id": 62,
@@ -4505,7 +4666,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "63": {
    "id": 63,
@@ -4521,7 +4683,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "64": {
    "id": 64,
@@ -4533,7 +4696,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "65": {
    "id": 65,
@@ -4545,7 +4709,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "66": {
    "id": 66,
@@ -4557,7 +4722,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "67": {
    "id": 67,
@@ -4569,7 +4735,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "68": {
    "id": 68,
@@ -4581,7 +4748,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "69": {
    "id": 69,
@@ -4593,7 +4761,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "70": {
    "id": 70,
@@ -4605,7 +4774,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "71": {
    "id": 71,
@@ -4617,7 +4787,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "72": {
    "id": 72,
@@ -4629,7 +4800,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "73": {
    "id": 73,
@@ -4641,7 +4813,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "74": {
    "id": 74,
@@ -4653,7 +4826,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "75": {
    "id": 75,
@@ -4665,7 +4839,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "76": {
    "id": 76,
@@ -4677,7 +4852,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "77": {
    "id": 77,
@@ -4689,7 +4865,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "78": {
    "id": 78,
@@ -4701,7 +4878,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "79": {
    "id": 79,
@@ -4711,14 +4889,10 @@
    "lessons": 3,
    "students": 29,
    "group": "",
-   "allowed_rooms": [
-    9,
-    10,
-    11,
-    12
-   ],
+   "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": "Gym"
   },
   "80": {
    "id": 80,
@@ -4734,7 +4908,8 @@
     2,
     1,
     2
-   ]
+   ],
+   "room_kind": ""
   },
   "81": {
    "id": 81,
@@ -4750,7 +4925,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "82": {
    "id": 82,
@@ -4762,7 +4938,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "83": {
    "id": 83,
@@ -4774,7 +4951,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "84": {
    "id": 84,
@@ -4786,7 +4964,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "85": {
    "id": 85,
@@ -4798,7 +4977,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "86": {
    "id": 86,
@@ -4810,7 +4990,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "87": {
    "id": 87,
@@ -4822,7 +5003,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "88": {
    "id": 88,
@@ -4834,7 +5016,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "89": {
    "id": 89,
@@ -4846,7 +5029,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "90": {
    "id": 90,
@@ -4858,7 +5042,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "91": {
    "id": 91,
@@ -4870,7 +5055,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "92": {
    "id": 92,
@@ -4882,7 +5068,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "93": {
    "id": 93,
@@ -4894,7 +5081,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "94": {
    "id": 94,
@@ -4906,7 +5094,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "95": {
    "id": 95,
@@ -4918,7 +5107,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "96": {
    "id": 96,
@@ -4930,7 +5120,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "97": {
    "id": 97,
@@ -4942,7 +5133,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "98": {
    "id": 98,
@@ -4954,7 +5146,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   },
   "99": {
    "id": 99,
@@ -4970,7 +5163,8 @@
     2,
     1,
     1
-   ]
+   ],
+   "room_kind": ""
   },
   "100": {
    "id": 100,
@@ -4982,7 +5176,8 @@
    "group": "",
    "allowed_rooms": null,
    "hold_together": [],
-   "blocks": null
+   "blocks": null,
+   "room_kind": ""
   }
  },
  "placements": [
@@ -4997,7 +5192,7 @@
    "course_id": 44,
    "term": 3,
    "day": 4,
-   "room_id": 22,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5032,14 +5227,14 @@
    "course_id": 71,
    "term": 1,
    "day": 3,
-   "room_id": 13,
+   "room_id": 89,
    "locked": false
   },
   {
    "course_id": 45,
    "term": 6,
    "day": 2,
-   "room_id": 22,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5109,7 +5304,7 @@
    "course_id": 44,
    "term": 2,
    "day": 0,
-   "room_id": 22,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5158,7 +5353,7 @@
    "course_id": 41,
    "term": 4,
    "day": 3,
-   "room_id": 21,
+   "room_id": 89,
    "locked": true
   },
   {
@@ -5179,7 +5374,7 @@
    "course_id": 90,
    "term": 6,
    "day": 1,
-   "room_id": 18,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5207,7 +5402,7 @@
    "course_id": 65,
    "term": 1,
    "day": 1,
-   "room_id": 16,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5333,7 +5528,7 @@
    "course_id": 37,
    "term": 2,
    "day": 4,
-   "room_id": 15,
+   "room_id": 99,
    "locked": false
   },
   {
@@ -5368,7 +5563,7 @@
    "course_id": 61,
    "term": 7,
    "day": 4,
-   "room_id": 16,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5389,7 +5584,7 @@
    "course_id": 61,
    "term": 7,
    "day": 2,
-   "room_id": 16,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5403,7 +5598,7 @@
    "course_id": 96,
    "term": 1,
    "day": 3,
-   "room_id": 15,
+   "room_id": 99,
    "locked": false
   },
   {
@@ -5473,7 +5668,7 @@
    "course_id": 51,
    "term": 7,
    "day": 4,
-   "room_id": 25,
+   "room_id": 99,
    "locked": true
   },
   {
@@ -5522,7 +5717,7 @@
    "course_id": 39,
    "term": 2,
    "day": 4,
-   "room_id": 14,
+   "room_id": 48,
    "locked": false
   },
   {
@@ -5536,7 +5731,7 @@
    "course_id": 59,
    "term": 0,
    "day": 2,
-   "room_id": 22,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5613,7 +5808,7 @@
    "course_id": 94,
    "term": 3,
    "day": 0,
-   "room_id": 23,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5648,7 +5843,7 @@
    "course_id": 70,
    "term": 1,
    "day": 4,
-   "room_id": 21,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5669,7 +5864,7 @@
    "course_id": 66,
    "term": 0,
    "day": 0,
-   "room_id": 15,
+   "room_id": 89,
    "locked": false
   },
   {
@@ -5690,7 +5885,7 @@
    "course_id": 70,
    "term": 0,
    "day": 0,
-   "room_id": 21,
+   "room_id": 99,
    "locked": false
   },
   {

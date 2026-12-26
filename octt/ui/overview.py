@@ -8,12 +8,14 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QPainter, QPalette, QPen, QPixmap
-from PySide6.QtWidgets import (QAbstractScrollArea, QButtonGroup, QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+from PySide6.QtWidgets import (QAbstractScrollArea, QApplication, QButtonGroup, QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QSizePolicy, QSplitter, QToolTip, QVBoxLayout, QWidget)
 
 from octt import overview, views
 from octt.i18n import N_, is_rtl, iso, t as tr
+from octt.rules.place import plan_unplace
 from octt.ui import theme
+from octt.ui.theme import plain
 
 FILTERS = {"all": N_("All"), "todo": N_("To place"), "clash": N_("Conflicts"), "gap": N_("Gaps")}
 
@@ -69,6 +71,8 @@ class OverviewGrid(QAbstractScrollArea):
     place = Signal(int, int, int)  # course id, term, day
     open_view = Signal(object)  # ("class" | "teacher" | "room", id)
     day_picked = Signal()
+    move = Signal(int, object, int, int, object)  # course id, (term, day) it leaves, term, day, room or None (= any)
+    say = Signal(str)  # a short message for the status bar
     remove = Signal(int, object)  # course id, (term, day): take the picked lesson off
 
     def __init__(self):
@@ -83,6 +87,9 @@ class OverviewGrid(QAbstractScrollArea):
         self._drawn: dict[int, list[Item]] = {}  # items per line id, until something changes
         self.cursor = 0  # index in self.rows, for the keyboard
         self.opts: dict = {}
+        self.drag: tuple | None = None  # (course id, term, day) of the lesson being dragged along its row
+        self.over: tuple | None = None  # the slot under the drag
+        self._press = None  # where a lesson was pressed: a drag may start there
         self.rows: list = []  # Group and Line objects, as shown
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.setFocusPolicy(Qt.StrongFocus)
@@ -92,6 +99,7 @@ class OverviewGrid(QAbstractScrollArea):
     def reload(self, doc=None):
         """Read the document again (after any edit, undo or load) and drop what no longer exists."""
         self.doc = doc or self.doc
+        self._end_drag()
         d = self.doc
         self.table = overview.table(d, self.kind)
         ids = {ln.id for g in self.table.groups for ln in g.lines}
@@ -159,6 +167,50 @@ class OverviewGrid(QAbstractScrollArea):
     def pick_lesson(self, key: tuple, line_id: int):
         self.lesson, self.row = key, line_id
         self._rearm(None)
+
+    # --- dragging a lesson to another period of its row -----------------------------------------
+    def _start_drag(self):
+        cid, t, d = self.lesson
+        self._press = None
+        if self.read_only:
+            return self.say.emit(tr("Schedule is locked: unlock (Ctrl+L) to change lessons"))
+        if any(p.locked for p in plan_unplace(self.doc, cid, t, d)):
+            return self.say.emit(tr("locked: unlock it first"))
+        self.drag = self.lesson
+        self.opts = overview.options(self.doc, cid, (t, d), self.row if self.kind == "room" else None)
+        self._drawn.clear()
+        self.viewport().setCursor(Qt.ClosedHandCursor)
+        self.viewport().update()
+
+    def _drag_to(self, pos):
+        row, it = self.item_at(pos)
+        col = self.col_at(pos)
+        slot = self._slot(col) if col is not None and isinstance(row, overview.Line) and row.id == self.row else None
+        if slot == self.over:
+            return
+        self.over = slot
+        o = self.opts.get(slot)
+        self.viewport().setCursor(Qt.ForbiddenCursor if o is None or o.why else Qt.ClosedHandCursor)
+        self.say.emit(o.why if o else "")
+        self.viewport().update()
+
+    def _end_drag(self):
+        self._press = None
+        if self.drag:
+            self.drag, self.over, self.opts = None, None, {}
+            self._drawn.clear()
+            self.viewport().unsetCursor()
+            self.viewport().update()
+
+    def _drop(self):
+        (cid, t, d), to = self.drag, self.over
+        ok = to is not None and to in self.opts and not self.opts[to].why
+        self._end_drag()
+        if ok:
+            old, self.lesson = self.lesson, (cid, *to)  # so that the refill finds it and keeps it picked
+            self.move.emit(cid, (t, d), *to, self.row if self.kind == "room" else None)
+            if not any((p.course_id, p.term, p.day) == self.lesson for p in self.doc.placements):
+                self.lesson = old
 
     def arm(self, cid: int | None):
         self.lesson = None
@@ -237,7 +289,7 @@ class OverviewGrid(QAbstractScrollArea):
 
     def _items(self, ln: overview.Line) -> list[Item]:
         d, lit = self.doc, self._lit()
-        opts = self.opts if self.armed is not None and ln.id == self.row else {}
+        opts = self.opts if (self.armed is not None or self.drag) and ln.id == self.row else {}
         cells: list[list[Item]] = []
         for col in range(self._cols()):
             slot = t, day = self._slot(col)
@@ -351,6 +403,10 @@ class OverviewGrid(QAbstractScrollArea):
                     p.setPen(QPen(ink, 2))
                     p.setBrush(Qt.NoBrush)
                     p.drawRoundedRect(self._item_rect(it, y), 2, 2)
+                if self.drag and it.slot == self.over and self.over is not None and row.id == self.row:
+                    p.setPen(QPen(ink, 2))
+                    p.setBrush(Qt.NoBrush)
+                    p.drawRoundedRect(self._item_rect(it, y).adjusted(-1, -1, 1, 1), 2, 2)
         if self.hasFocus() and self.rows:
             p.setPen(QPen(pal.color(QPalette.Highlight), 1.5))
             p.setBrush(Qt.NoBrush)
@@ -421,7 +477,7 @@ class OverviewGrid(QAbstractScrollArea):
             else:
                 row, it = self.item_at(pos)
                 text = it.tip if it else self._heat_tip(row, self.col_at(pos)) if isinstance(row, overview.Group) else ""
-            QToolTip.showText(e.globalPos(), text, self.viewport()) if text else QToolTip.hideText()
+            QToolTip.showText(e.globalPos(), plain(text), self.viewport()) if text else QToolTip.hideText()
             return True
         return super().viewportEvent(e)
 
@@ -436,6 +492,21 @@ class OverviewGrid(QAbstractScrollArea):
             return g.name
         t, d = self._slot(col)
         return f"{self.doc.days[d]} {self.doc.terms[t]}\n" + tr("{n} of {m} have a lesson", n=sum((t, d) in ln.at for ln in g.lines), m=len(g.lines))
+
+    def mouseMoveEvent(self, e):
+        pos = e.position().toPoint()
+        if self.drag:
+            return self._drag_to(pos)
+        if self._press is not None and e.buttons() & Qt.LeftButton and self.lesson and \
+                (pos - self._press).manhattanLength() >= QApplication.startDragDistance():
+            return self._start_drag()
+        super().mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        self._press = None
+        if self.drag:
+            return self._drop()
+        super().mouseReleaseEvent(e)
 
     def mousePressEvent(self, e):
         if e.button() != Qt.LeftButton or self.doc is None:
@@ -457,6 +528,7 @@ class OverviewGrid(QAbstractScrollArea):
             c, t, d = it.lesson  # a block can stand for several lessons: take the one under the mouse
             col = self.col_at(pos)
             self.pick_lesson((c, self._slot(col)[0], d) if col is not None and it.col <= col < it.col + it.n else it.lesson, row.id)
+            self._press = pos
         elif row.id != self.row or self.lesson:
             self.pick_line(row.id)
 
@@ -466,6 +538,8 @@ class OverviewGrid(QAbstractScrollArea):
             self.open_view.emit((self.kind, row.id))
 
     def keyPressEvent(self, e):
+        if self.drag:  # Esc gives up the move; other keys wait until it is dropped
+            return self._end_drag() if e.key() == Qt.Key_Escape else None
         key, step = e.key(), {Qt.Key_Up: -1, Qt.Key_Down: 1, Qt.Key_PageUp: -15, Qt.Key_PageDown: 15}.get(e.key())
         if step and self.rows:
             self.cursor = max(0, min(len(self.rows) - 1, self.cursor + step))
@@ -564,6 +638,8 @@ class OverviewPage(QWidget):
         bar.addWidget(self.collapse)
 
         self.title, self.text, self.hint, self.todo_title = QLabel(wordWrap=True), QLabel(wordWrap=True), QLabel(wordWrap=True), QLabel()
+        for x in (self.title, self.text):  # they show names from the file: never read them as HTML
+            x.setTextFormat(Qt.PlainText)
         f = self.title.font()
         f.setBold(True)
         self.todo_title.setFont(f)
@@ -668,14 +744,15 @@ class OverviewPage(QWidget):
         self.todo_title.setVisible(bool(todo))
         self.todo.setVisible(bool(todo))
         self.todo.clear()
-        self.hint.setVisible(bool(todo))
+        self.hint.setVisible(bool(todo) or bool(g.lesson))
         if g.lesson:
             cid, t, day = g.lesson
             c = d.courses[cid]
             mine = [p for p in d.placements if d.courses[p.course_id].teacher_id == c.teacher_id]
             p = next(p for p in d.placements if (p.course_id, p.term, p.day) == g.lesson)
             self.title.setText(views.course_name(c))
-            text = views.tooltip(d, p).split("\n", 1)[1] + "\n\n"
+            text = views.tooltip(d, p).split("\n", 1)[1] + ("\n" + tr("Locked: the solver and dragging leave it alone") if p.locked else "") + "\n\n"
+            self.hint.setText(tr("Schedule is locked: unlock (Ctrl+L) to change lessons") if g.read_only else tr("Drag it along its row to move it."))
             if g.lesson in g.table.clashes:
                 same = [q for q in d.placements if (q.term, q.day) == (t, day) and q is not p and
                         (q.room_id == p.room_id or (o := d.courses[q.course_id]).teacher_id == c.teacher_id or o.ep_id == c.ep_id)]

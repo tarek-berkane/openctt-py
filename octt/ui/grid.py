@@ -3,7 +3,7 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """Timetable grid + to-place list: custom-painted lesson blocks, drag chips, hover reasons."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QDrag, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QHeaderView, QLi
                                QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem)
 
 from octt.i18n import t as tr
+from octt.ui import theme
 
 MIME = "application/x-octt-lesson"
 BLOCKS = Qt.UserRole  # item data: list[Block]
@@ -105,6 +106,20 @@ def _check(p: QPainter, c: QPointF, r: float):
     p.setPen(QPen(Qt.white, max(1.5, r / 4), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
     p.drawPolyline([QPointF(c.x() - r * 0.45, c.y() + r * 0.02), QPointF(c.x() - r * 0.1, c.y() + r * 0.38),
                     QPointF(c.x() + r * 0.5, c.y() - r * 0.35)])
+    p.restore()
+
+
+def _number(p: QPainter, c: QPointF, r: float, text: str):
+    """White disc with the rank: 1 = the best place for the lesson."""
+    p.save()
+    p.setPen(QPen(GREEN.darker(140), 1.5))
+    p.setBrush(Qt.white)
+    p.drawEllipse(c, r, r)
+    f = QFont(p.font())
+    f.setBold(True)
+    p.setFont(f)
+    p.setPen(INK)
+    p.drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt.AlignCenter, text)
     p.restore()
 
 
@@ -236,6 +251,8 @@ class DragState:
     src: tuple | None  # slot it comes from (a move), None when dragged from the to-place list
     bad: dict  # slot -> reasons it cannot go there; every other slot accepts the drop
     hover: tuple | None = None
+    ranks: dict = field(default_factory=dict)  # slot -> 1..3, the best places
+    poor: set = field(default_factory=set)  # slots that fit but miss more preferences
 
 
 class CellDelegate(QStyledItemDelegate):
@@ -268,11 +285,16 @@ class CellDelegate(QStyledItemDelegate):
         p.setLayoutDirection(Qt.RightToLeft if rtl else Qt.LeftToRight)  # AlignLeading = right edge when RTL
         fm = QFontMetrics(bold)
         flags = Qt.AlignLeading | Qt.AlignTop
-        p.drawText(QRectF(inner.left(), inner.top(), inner.width(), fm.height()), flags,
-                   fm.elidedText(b.title, Qt.ElideRight, int(inner.width())))
-        if box.height() - 6 >= 2 * fm.height() + 6:
-            p.setFont(font)
-            fm2 = QFontMetrics(font)
+        two = box.height() - 6 >= 2 * fm.height() + 6
+        name = fm.elidedText(b.title, Qt.ElideRight, int(inner.width() * (1 if two else 0.6)))
+        p.drawText(QRectF(inner.left(), inner.top(), inner.width(), fm.height()), flags, name)
+        p.setFont(font)
+        fm2 = QFontMetrics(font)
+        if not two:  # lessons sharing a cell: the detail follows on the same line, or two "Civil Law" look alike
+            gap = fm.horizontalAdvance(name) + 8
+            rest = QRectF(inner.left() + (0 if rtl else gap), inner.top(), inner.width() - gap, fm.height())
+            p.drawText(rest, flags, fm2.elidedText(b.detail, Qt.ElideRight, int(rest.width())))
+        else:
             p.drawText(QRectF(inner.left(), inner.top() + fm.height(), inner.width(), fm2.height()), flags,
                        fm2.elidedText(b.detail, Qt.ElideRight, int(inner.width())))
 
@@ -336,11 +358,16 @@ class CellDelegate(QStyledItemDelegate):
             else:
                 _no_entry(p, QPointF(r.left() + 12 if rtl else r.right() - 12, r.top() + 12), 8)
             return
-        fill = QColor(GREEN)  # accepted
-        fill.setAlpha(105 if hover else 45)
+        rank, poor = st.ranks.get(slot), slot in st.poor  # accepted; the better the place, the stronger the green
+        fill = QColor(GREEN)
+        fill.setAlpha(150 if hover else 120 if rank else 12 if poor else 45)
         p.fillRect(r, fill)
         p.setBrush(Qt.NoBrush)
-        _check(p, QPointF(r.left() + 12 if rtl else r.right() - 12, r.top() + 12), 8)
+        p.save()
+        p.setOpacity(0.55 if poor and not hover else 1)
+        at = QPointF(r.left() + 12 if rtl else r.right() - 12, r.top() + 12)
+        _number(p, at, 9, str(rank)) if rank else _check(p, at, 8)
+        p.restore()
         if hover:
             p.setPen(QPen(GREEN, 3))
             p.drawRect(frame)
@@ -350,7 +377,7 @@ class CellDelegate(QStyledItemDelegate):
                 p.setOpacity(1)
         else:
             c = QColor(GREEN)
-            c.setAlpha(170)
+            c.setAlpha(80 if poor else 170)
             p.setPen(QPen(c, 1.5, Qt.DashLine))
             p.drawRect(frame)
 
@@ -435,23 +462,26 @@ class Grid(QTableWidget):
                 blocks = cells.get((t, d), [])
                 it.setData(BLOCKS, blocks)
                 if blocks:
-                    it.setToolTip("\n\n".join(b.tip for b in blocks if b.tip))
+                    tip = "\n\n".join(b.tip for b in blocks if b.tip)
+                    it.setToolTip(theme.plain(tip) if "<" in tip else tip)
                 elif (t, d) in unavailable:
                     it.setToolTip(tr("Not available"))
                 if (t, d) in unavailable:
                     it.setBackground(UNAVAILABLE)
                 self.setItem(t, d, it)
 
-    def show_drag(self, block: Block, src, bad: dict):
+    def show_drag(self, block: Block, src, bad: dict, opts: dict | None = None):
         """A drag started: from now on every cell paints green (ok) or red (refused, with the reason)."""
         self.bad = bad
         self.armed = False
-        self.dnd = DragState(block, src, bad)
+        opts = opts or {}  # slot -> overview.Option
+        self.dnd = DragState(block, src, bad, None, {s: o.rank for s, o in opts.items() if o.rank},
+                             {s for s, o in opts.items() if not o.why and o.cost > 0 and not o.rank})
         self.viewport().update()
 
-    def arm(self, block: Block, bad: dict):
+    def arm(self, block: Block, bad: dict, opts: dict | None = None):
         """Same green/red feedback as a drag, but it stays until the lesson is placed or Esc: click to place."""
-        self.show_drag(block, None, bad)
+        self.show_drag(block, None, bad, opts)
         self.armed = True
 
     def end_drag(self):
@@ -518,6 +548,9 @@ class Grid(QTableWidget):
     def keyPressEvent(self, e):
         if self.armed and e.key() == Qt.Key_Escape:
             return self.cancel.emit()
+        if self.armed and e.key() in (Qt.Key_1, Qt.Key_2, Qt.Key_3):
+            slot = next((s for s, r in self.dnd.ranks.items() if r == e.key() - Qt.Key_0), None)
+            return self.dropped.emit(self.dnd.block.course_id, None, *slot) if slot else None
         if self.armed and e.key() in (Qt.Key_Return, Qt.Key_Enter) and (i := self.currentIndex()).isValid():
             if (i.row(), i.column()) not in self.bad:
                 return self.dropped.emit(self.dnd.block.course_id, None, i.row(), i.column())

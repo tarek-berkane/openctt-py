@@ -23,6 +23,7 @@ def _parser() -> argparse.ArgumentParser:
     a.add_argument("file")
     a.add_argument("-o", "--out", help="write here instead of overwriting FILE")
     a.add_argument("--scratch", action="store_true", help="discard unlocked lessons first")
+    a.add_argument("--partial", action="store_true", help="if not everything fits, place what does and list the rest (exit 1 if any)")
     a.add_argument("--time", type=float, default=20, help="seconds for the solver (default 20)")
     a = s.add_parser("convert", help="open any supported file (.json / original .octt XML) and save it as JSON")
     a.add_argument("file")
@@ -72,7 +73,7 @@ def run(argv: list[str]) -> int:
         print("\n".join(bad) or "ok")
         return 1 if bad else 0
     elif a.cmd == "solve":
-        r = solver.solve(doc, not a.scratch, a.time)
+        r = solver.solve_many(doc, not a.scratch, 1, a.time, partial=a.partial)[0]
         if not r.ok:
             print(r.status, r.message, file=sys.stderr)
             return 1
@@ -80,6 +81,10 @@ def run(argv: list[str]) -> int:
         out = a.out or a.file
         save(doc, out)
         print(f"{r.status}: placed {len(r.placements)} lesson(s), penalty {r.penalty:g} -> {out}")
+        for x in r.left:
+            c = doc.courses[x.course_id]
+            print(f"not placed: {c.name} {c.group}".rstrip() + f" ({doc.eps[c.ep_id].name}) x{x.n}: {x.why or 'try again with more time'}", file=sys.stderr)
+        return 1 if r.left else 0
     elif a.cmd == "convert":
         save(doc, a.out)
     elif a.cmd == "set":

@@ -4,17 +4,18 @@
 # the License, or (at your option) any later version. See the LICENSE file.
 import copy
 import os
+import re
 import time
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QIcon, QKeySequence, QPalette, QShortcut, QUndoStack
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QLabel, QLineEdit, QListWidget,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton, QSplitter, QStackedWidget,
                                QStyle, QTableWidget, QTableWidgetItem, QTabWidget, QToolBar, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from octt import i18n, io, ops, recovery, views
+from octt import i18n, io, ops, overview, recovery, views
 from octt.i18n import LANGUAGES, N_, iso, t as tr
 from octt.ui.properties_dialog import PropertiesDialog
 from octt.commands import PlacementEdit, StateEdit, snapshot
@@ -35,6 +36,8 @@ from octt.ui.solve_dialog import SolveDialog
 KIND = Qt.UserRole + 1  # tree/list item -> (kind, id)
 NAME = Qt.UserRole + 2  # the bare name (the visible text also carries "· n to place"), what the filter matches
 LEFT = Qt.UserRole + 3  # lessons still to place under this item
+HEAD = "head"  # a tree item that only gathers groups: a faculty, or the groups without classes
+BIG = 30  # with more classes than this the tree opens folded
 FILTER = "Timetable (*.json *.octt *.xml)"
 MAX_RECENT = 8
 
@@ -64,6 +67,7 @@ class MainWindow(QMainWindow):
         self.prefs = settings or QSettings("OpenCTT", "OpenCTT")
         self.view: views.View | None = None
         self._hint_text = ""  # what _hint last put in the status bar
+        self._tree_doc = None  # the document the tree was built for
         self._actions: list[QAction] = []
         self.path: str | None = None
         self.undo = QUndoStack(self)
@@ -124,9 +128,19 @@ class MainWindow(QMainWindow):
         self.title_lbl.setFont(f)
         self.summary_lbl.setForegroundRole(QPalette.PlaceholderText)  # palette roles, not stylesheets: they follow the theme
         self.banner.setWordWrap(True)
+        self.title_lbl.setTextFormat(Qt.PlainText)  # it shows names from the file: never read them as HTML
+        self.hint_box = QFrame(objectName="hint")  # what to do next, with the buttons that do it
+        hb = QHBoxLayout(self.hint_box)
+        hb.setContentsMargins(8, 4, 8, 4)
+        hb.addWidget(self.banner, 1)
+        self.hint_btns = [QPushButton() for _ in range(3)]
+        for i, b in enumerate(self.hint_btns):
+            b.clicked.connect(lambda _=False, i=i: self._hint_fns[i]())
+            hb.addWidget(b)
+        self._hint_fns = []
         self.lock_banner = QLabel(alignment=Qt.AlignCenter, wordWrap=True)  # explicit colours (amber, dark text): readable in light and dark themes
         self.lock_banner.setStyleSheet(theme.LOCK_BANNER)
-        self.banner.setStyleSheet(theme.hint_css())
+        self.hint_box.setStyleSheet(theme.hint_css())
         self.grid = Grid()
         right = QWidget()
         rl = self.right_lay = QVBoxLayout(right)
@@ -138,7 +152,7 @@ class MainWindow(QMainWindow):
         hl.addWidget(self.summary_lbl)
         rl.addWidget(head)
         rl.addWidget(self.lock_banner)
-        rl.addWidget(self.banner)
+        rl.addWidget(self.hint_box)
         rl.addWidget(self.grid, 1)
 
         self.split = QSplitter()
@@ -150,6 +164,8 @@ class MainWindow(QMainWindow):
         self.overview = OverviewPage()
         self.overview.grid.place.connect(lambda cid, term, day: self.place(cid, None, term, day))
         self.overview.grid.remove.connect(self.unplace)
+        self.overview.grid.move.connect(self.place)
+        self.overview.grid.say.connect(lambda text: self.statusBar().showMessage(text, 5000))
         self.overview.grid.open_view.connect(self.show_view)
         self.pages = QStackedWidget()
         self.pages.addWidget(self.split)
@@ -161,6 +177,8 @@ class MainWindow(QMainWindow):
         self.problems.hide()
         self.problems.jump.connect(self.show_view)
         self.problems.visibilityChanged.connect(lambda on: on and self.refresh())
+        self.problems.visibilityChanged.connect(  # the panel takes height from the list: keep the picked line in sight
+            lambda on: on and self.tree.currentItem() and QTimer.singleShot(0, lambda: self.tree.scrollToItem(self.tree.currentItem())))
         self.problems.toggleViewAction().setShortcut("F6")
         self.status_btns = {k: QPushButton(flat=True) for k in (PLACE, CONFLICT, PREF)}  # how the timetable stands
         for k, b in self.status_btns.items():
@@ -606,22 +624,46 @@ class MainWindow(QMainWindow):
         d, keep = self.doc, self.view
         for w in (self.tree, self.teachers, self.rooms):
             w.blockSignals(True)
+        folded, first = self._folds()
         self.tree.clear()
         self.items, self.ep_items = {}, {}
-        for g in d.epgs.values():
-            gi = QTreeWidgetItem(self.tree, [g.name])
+        used = {e.epg_id for e in d.eps.values()}
+        shown = [g for g in d.epgs.values() if g.id in used] or list(d.epgs.values())
+        empty = [g for g in d.epgs.values() if used and g.id not in used]
+        heads, tops = overview.heads([g.name for g in shown]), {}
+
+        def head(name: str, key: str) -> QTreeWidgetItem:
+            hi = QTreeWidgetItem(self.tree, [name])
+            hi.setData(0, KIND, (HEAD, key))
+            hi.setData(0, NAME, name)
+            return hi
+
+        def order(g):
+            return views.sort_key(heads.get(g.name, g.name)), views.sort_key(g.name)
+
+        for g in [*sorted(shown, key=order), *sorted(empty, key=order)]:
+            if g in empty:  # out of the way, but still there to edit or to receive a class
+                name = tr("Groups without classes ({n})", n=len(empty))
+            else:
+                name = heads[g.name] if heads[g.name] != g.name else None  # a faculty with several years
+            if name and name not in tops:
+                tops[name] = head(name, "" if g in empty else name)  # "" = the groups without classes, whatever their number
+            parent = tops.get(name, self.tree)
+            gi = QTreeWidgetItem(parent, [re.sub(r"^\s*[—–-]\s*", "", g.name[len(name):]) if name and g not in empty else g.name])
+            gi.setToolTip(0, g.name)
             gi.setData(0, KIND, ("epg", g.id))
             gi.setData(0, NAME, g.name)
-            for ep in (x for x in d.eps.values() if x.epg_id == g.id):
+            for ep in sorted((x for x in d.eps.values() if x.epg_id == g.id), key=lambda x: views.sort_key(x.name)):
                 ei = self.ep_items[ep.id] = QTreeWidgetItem(gi, [ep.name])
                 ei.setData(0, KIND, ("ep", ep.id))
-                for c in (c for c in d.courses.values() if c.ep_id == ep.id):
+                for c in sorted((c for c in d.courses.values() if c.ep_id == ep.id), key=lambda c: views.sort_key(views.course_name(c))):
                     self.items[c.id] = ci = QTreeWidgetItem(ei)
                     ci.setIcon(0, swatch(views.color(c.id)))
                     ci.setData(0, KIND, ("course", c.id))
-        self.tree.expandAll()
-        for w, rows, kind in ((self.teachers, [(t.id, t.name) for t in d.teachers.values()], "teacher"),
-                              (self.rooms, [(r.id, f"{r.name} · {r.capacity} seats") for r in d.rooms.values()], "room")):
+        if first:
+            self._restore_folds(folded, True)
+        for w, rows, kind in ((self.teachers, [(t.id, t.name) for t in sorted(d.teachers.values(), key=lambda t: views.sort_key(t.name))], "teacher"),
+                              (self.rooms, [(r.id, f"{r.name} · {r.capacity} seats") for r in sorted(d.rooms.values(), key=lambda r: views.sort_key(r.name))], "room")):
             w.clear()
             for id_, text in rows:
                 QListWidgetItem(text, w).setData(KIND, (kind, id_))
@@ -636,8 +678,33 @@ class MainWindow(QMainWindow):
                     lst.setCurrentRow(i)
         elif self.ep_items:
             self.tree.setCurrentItem(next(iter(self.ep_items.values())))
+            self.tree.scrollToItem(self.tree.currentItem())
+        if not first:  # last: selecting an item opens the branches above it
+            self._restore_folds(folded, False)
         for w in (self.tree, self.teachers, self.rooms):
             w.blockSignals(False)
+
+    def _tree_items(self):
+        stack = [self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())]
+        while stack:
+            it = stack.pop()
+            yield it
+            stack += [it.child(i) for i in range(it.childCount())]
+
+    def _folds(self) -> tuple[set, bool]:
+        """(the branches folded now, whether this document is shown for the first time)."""
+        first = self._tree_doc is not self.doc
+        self._tree_doc = self.doc
+        return {it.data(0, KIND) for it in self._tree_items() if it.childCount() and not it.isExpanded()}, first
+
+    def _restore_folds(self, folded: set, first: bool):
+        """An edit must not reopen what was folded. A big document starts folded: a hundred classes are not a list to scroll."""
+        for it in self._tree_items():
+            kind = it.data(0, KIND)
+            if first:
+                it.setExpanded(kind != (HEAD, "") and len(self.doc.eps) <= BIG)
+            else:
+                it.setExpanded(kind not in folded)
 
     def structure_changed(self):
         self.grid.set_dims(self.doc.days, self.doc.terms)
@@ -678,7 +745,8 @@ class MainWindow(QMainWindow):
         w = self.tabs.currentWidget()
         it = w.currentItem()
         if it:
-            return it.data(0, KIND) if w is self.tree else it.data(KIND)
+            cur = it.data(0, KIND) if w is self.tree else it.data(KIND)
+            return cur if cur[0] != HEAD else None  # a heading is nothing to edit
 
     # --- the view (grid, to-place list, header) -----------------------------------------------
     def refresh(self):
@@ -730,9 +798,10 @@ class MainWindow(QMainWindow):
                                  tr("Pick a class, teacher or room on the side panel to see its timetable."))
         hint = views.next_step(d)
         self.banner.setText(hint or "")
-        self.banner.setVisible(bool(hint))
+        self.hint_box.setVisible(bool(hint))
+        self._hint_buttons()
         pens = score(d)
-        problems = problem_rows(d, pens)
+        problems = problem_rows(d, pens, self.problems.isVisible())
         placed, want = views.progress(d)
         conflicts = sum(r.kind == CONFLICT for r in problems)
         self._show_status(placed, want, conflicts, len(pens))
@@ -742,6 +811,25 @@ class MainWindow(QMainWindow):
         self._clear_hint()  # the refill above disarmed the grid
         if self.in_overview:
             self.overview.reload(d, self.read_only)
+
+    def _hint_buttons(self):
+        """The banner's buttons do what it says, instead of naming a menu to look for."""
+        kind = views.next_kind(self.doc)
+        todo = [] if kind is None else [(tr("Solve automatically…"), self.solve)] if kind == "solve" else [
+            (tr(KINDS[kind].add) + "…", {"epg": self.add_group, "ep": self.add_class, "teacher": self.add_teacher,
+                                          "room": self.add_room, "course": self.add_course}[kind]),
+            (tr("Paste from a spreadsheet…"), lambda: self.paste_list("ep" if kind == "epg" else kind))]  # a class list brings its groups
+        if kind == "epg":
+            todo.append((tr("Open an example"), self.open_example))
+        self._hint_fns = [fn for _, fn in todo]
+        for i, b in enumerate(self.hint_btns):
+            b.setVisible(i < len(todo))
+            if i < len(todo):
+                b.setText(todo[i][0])
+
+    def paste_list(self, kind: str):
+        self.manage(kind)
+        self.manager.pages[kind].paste_list(QApplication.clipboard().text() if "\t" in QApplication.clipboard().text() else "")
 
     def _show_status(self, placed: int, want: int, conflicts: int, missed: int):
         place, conflict, pref = self.status_btns.values()
@@ -772,7 +860,7 @@ class MainWindow(QMainWindow):
 
     def changeEvent(self, e):
         if e.type() == QEvent.PaletteChange and hasattr(self, "doc"):  # the desktop switched between light and dark
-            self.banner.setStyleSheet(theme.hint_css())
+            self.hint_box.setStyleSheet(theme.hint_css())
         super().changeEvent(e)
 
     def set_zoom(self, z: float):
@@ -802,8 +890,9 @@ class MainWindow(QMainWindow):
             return self._clear_hint()
         cid = cur.data(Qt.UserRole)
         title, detail = views.preview(self.doc, self.view, cid)
-        self.grid.arm(Block(cid, title, detail, views.color(cid)), bad_slots(self.doc, cid, None, self._room()))
-        self._hint(tr("Click a green cell to place {label} · Esc to cancel", label=cur.text()))
+        self.grid.arm(Block(cid, title, detail, views.color(cid)), bad_slots(self.doc, cid, None, self._room()),
+                      overview.options(self.doc, cid, None, self._room()))
+        self._hint(tr("Click a green cell to place {label}, or press 1, 2 or 3 for the best places · Esc to cancel", label=cur.text()))
 
     def _room(self) -> int | None:
         return self.view[1] if self.view and self.view[0] == "room" and not self.in_overview else None
@@ -811,7 +900,8 @@ class MainWindow(QMainWindow):
     def _tint(self, cid, src):
         """A drag started: tell the grid which cells accept the lesson (green) and which refuse it (red)."""
         title, detail = views.preview(self.doc, self.view, cid)
-        self.grid.show_drag(Block(cid, title, detail, views.color(cid)), src, bad_slots(self.doc, cid, src, self._room()))
+        self.grid.show_drag(Block(cid, title, detail, views.color(cid)), src, bad_slots(self.doc, cid, src, self._room()),
+                            overview.options(self.doc, cid, src, self._room()))
         self.todo.set_target(src is not None)  # a placed lesson can be dropped on the list to take it off
 
     # --- data dialogs -------------------------------------------------------------------------
@@ -832,11 +922,12 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("; ".join(problems[:3]), 6000)
         return not problems
 
-    def edit(self, kind: str, id_: int | None = None, **defaults) -> bool:
-        """Add (id_=None) or edit one group / class / teacher / room / course in a dialog, as one undo step."""
+    def edit(self, kind: str, id_: int | None = None, over=None, **defaults) -> bool:
+        """Add (id_=None) or edit one group / class / teacher / room / course in a dialog, as one undo step.
+        over: the dialog it opens on top of (default: this window)."""
         k = KINDS[kind]
         entity = getattr(self.doc, k.table)[id_] if id_ is not None else None
-        dlg = EditDialog(self, k.editor(self.doc, entity, **defaults))
+        dlg = EditDialog(over or self, k.editor(self.doc, entity, **defaults))
         return bool(dlg.exec()) and self.apply(tr(k.add if id_ is None else k.edit), lambda d: k.editor.save(d, dlg.entity))
 
     def delete(self, kind: str, *ids: int) -> list[str]:
@@ -886,7 +977,9 @@ class MainWindow(QMainWindow):
             self.only_left.setChecked(False)
         if kind == "class":
             self.tabs.setCurrentIndex(0)
-            self.tree.setCurrentItem(self.ep_items[id_])
+            it = self.ep_items[id_]
+            self.tree.setCurrentItem(it)
+            self.tree.scrollToItem(it)  # opens the branches above it
         else:
             lst = self.teachers if kind == "teacher" else self.rooms
             self.tabs.setCurrentWidget(lst)
@@ -902,7 +995,11 @@ class MainWindow(QMainWindow):
         return sel.data(0, KIND)[1] if sel else None
 
     def add_group(self):
-        self.edit("epg")
+        if self.edit("epg"):  # show it: a group without classes sits under a heading that may be folded
+            it = next(it for it in self._tree_items() if it.data(0, KIND) == ("epg", max(self.doc.epgs)))
+            self.tabs.setCurrentIndex(0)
+            self.tree.setCurrentItem(it)
+            self.tree.scrollToItem(it)
 
     def add_class(self):
         if not self.doc.epgs:
@@ -998,6 +1095,9 @@ class MainWindow(QMainWindow):
             res = dlg.result
             remove = list(res.removes)
             self.undo.push(PlacementEdit(self.doc, remove, res.placements, tr("Automatic timetable"), self.placements_changed))
+            if n := sum(x.n for x in res.left):  # the list says why, and a click opens the class
+                self.problems.show_kind(PLACE)
+                self.statusBar().showMessage(tr("{n} lesson(s) could not be placed. The list says why.", n=n), 10000)
 
     def shortcuts(self) -> list[tuple[str, str]]:
         """(what, keys): every menu action that has a shortcut, then the keys the widgets answer to."""
@@ -1005,6 +1105,7 @@ class MainWindow(QMainWindow):
                 for a in self._actions if not a.shortcut().isEmpty()]
         return rows + [(tr("Filter the side panel"), QKeySequence(QKeySequence.Find).toString(QKeySequence.NativeText)),
                        (tr("Place the picked lesson on the selected green cell"), "Enter"),
+                       (tr("Put the picked lesson in the best, second or third place"), "1 / 2 / 3"),
                        (tr("Cancel picking a lesson"), "Esc"),
                        (tr("Take the selected lesson off the grid"), "Del"),
                        (tr("Edit the course of a lesson"), tr("Double-click"))]
@@ -1034,10 +1135,10 @@ class MainWindow(QMainWindow):
             "Free software, GNU GPL v2 or later.</p>"))
 
     # --- placing lessons ----------------------------------------------------------------------
-    def place(self, cid, src, term, day):
+    def place(self, cid, src, term, day, room=None):
         if self._blocked():
             return
-        remove, add, errors = plan_place(self.doc, cid, term, day, src, self._room())
+        remove, add, errors = plan_place(self.doc, cid, term, day, src, self._room() if room is None else room)
         if errors:
             self.statusBar().showMessage("; ".join(errors), 5000)
         elif add:

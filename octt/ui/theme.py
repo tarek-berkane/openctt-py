@@ -3,6 +3,8 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """The few colours the windows set by hand, in one place (everything else follows the palette)."""
+from html import escape
+
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication, QLabel
 
@@ -49,7 +51,13 @@ def apply():
 def hint_css() -> str:
     """The "what to do next" banner: pale yellow on a light theme, a dark olive on a dark one."""
     bg, ink, edge = ("#45401f", "#f3e9bd", "#6b6433") if is_dark() else ("#fff8d6", "#1c1917", "#d9cf9a")
-    return f"background:{bg}; color:{ink}; border:1px solid {edge}; border-radius:4px; padding:6px;"
+    return (f"#hint {{ background:{bg}; border:1px solid {edge}; border-radius:4px; }}"
+            f"#hint QLabel {{ color:{ink}; background:transparent; border:0; }}")
+
+
+def plain(text: str) -> str:
+    """Tooltip markup that shows `text` as it is: a name from a file must never be read as HTML."""
+    return f"<p style='white-space: pre'>{escape(text)}</p>"
 
 
 def error_css() -> str:
@@ -65,3 +73,9 @@ LOCK_BANNER = f"background:{AMBER}; color:{AMBER_INK}; font-weight:bold; padding
 LOCK_GRID = f"QTableWidget {{ border: 3px solid {AMBER}; }}"
 LOCK_BUTTON = (f"QToolButton {{ background:{AMBER}; color:{AMBER_INK}; font-weight:bold; border:1px solid {AMBER_DARK};"
                " border-radius:5px; padding:3px 8px; }")
+
+
+def select_row(table, row: int):
+    """QTableView.selectRow, but reliable: Qt looks for a column under a pixel, and in a right-to-left table that was
+    just filled there is none yet, so it selects nothing (after solving in Arabic, Apply stayed off)."""
+    table.setCurrentIndex(table.model().index(row, 0))

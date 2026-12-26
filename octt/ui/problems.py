@@ -10,13 +10,14 @@ from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QDockWidget, QHeaderView, QLabel, QTabBar, QTableWidget, QTableWidgetItem,
                                QVBoxLayout, QWidget)
 
-from octt import ops, views
-from octt.i18n import N_, t as tr
+from octt import diagnose, ops, views
+from octt.i18n import N_, is_rtl, t as tr
 from octt.model import Document
 from octt.rules.place import placement_conflicts
 from octt.rules.soft import Penalty, label
 
 ALL, PLACE, CONFLICT, PREF = KINDS = ("all", "place", "conflict", "pref")  # the panel's tabs, in order
+RULE = "rule"  # a heading that stands for all the preferences missed under one rule
 
 
 @dataclass
@@ -27,10 +28,12 @@ class Row:
     detail: str
     view: tuple | None
     kind: str = PREF
+    key: str = ""  # the soft rule, for preferences
 
 
-def rows(doc: Document, pens: list[Penalty]) -> list[Row]:
-    """Broken hard rules, then lessons not placed yet (most missing first), then missed preferences (dearest first)."""
+def rows(doc: Document, pens: list[Penalty], why: bool = False) -> list[Row]:
+    """why: also say what keeps the missing lessons off the grid (costs a little time on big schools).
+    Broken hard rules, then lessons not placed yet (most missing first), then missed preferences (dearest first)."""
     out = [Row(tr("Invalid data"), "", "–", msg, None, CONFLICT) for msg in ops.data_problems(doc)]
     if not out:  # the hard rules can only be checked on sound data
         broken: dict[tuple, list[str]] = {}  # one row per lesson, however many rules it breaks: the count means lessons
@@ -40,13 +43,16 @@ def rows(doc: Document, pens: list[Penalty]) -> list[Row]:
             c = doc.courses[cid]
             out.append(Row(tr("Conflict"), f"{views.course_name(c)} · {doc.eps[c.ep_id].name}", "–",
                            f"{doc.days[day]} {doc.terms[term]} — {' · '.join(dict.fromkeys(why))}", ("class", c.ep_id), CONFLICT))
+    reasons = diagnose.Reasons(doc) if why and all(r.issue != tr("Invalid data") for r in out) else None
     left = sorted(((doc.unallocated(c.id), c) for c in doc.courses.values()), key=lambda x: -x[0])
     for n, c in left:
         if n > 0:
-            out.append(Row(tr("Not placed"), f"{views.course_name(c)} · {doc.eps[c.ep_id].name}", "–",
-                           tr("{n} lesson(s) to place", n=n), ("class", c.ep_id), PLACE))
+            text = tr("{n} lesson(s) to place", n=n)
+            if reasons and (x := reasons.why(c.id)).why:
+                text += " — " + (tr("only {n} free period(s)", n=x.free) + ": " if x.free else "") + x.why
+            out.append(Row(tr("Not placed"), f"{views.course_name(c)} · {doc.eps[c.ep_id].name}", "–", text, ("class", c.ep_id), PLACE))
     for p in sorted(pens, key=lambda p: -p.amount):
-        out.append(Row(label(p.key), p.subject, f"{p.amount:g}", p.why, p.view))
+        out.append(Row(label(p.key), p.subject, f"{p.amount:g}", p.why, p.view, PREF, p.key))
     return out
 
 
@@ -58,6 +64,7 @@ class ProblemsPanel(QDockWidget):
         self.setObjectName("problems")
         self.rows: list[Row] = []
         self.shown: list[Row] = []  # the rows of the current tab
+        self.open: set[str] = set()  # rules whose cases are listed
         self.counts = (0, 0, 0)
         self.bar = QTabBar(drawBase=False, expanding=False)
         for _ in KINDS:
@@ -111,7 +118,7 @@ class ProblemsPanel(QDockWidget):
         self._fill()
 
     def _fill(self):
-        self.shown = [r for r in self.rows if self.kind in (ALL, r.kind)]
+        self.shown = self._folded([r for r in self.rows if self.kind in (ALL, r.kind)])
         t = self.table
         t.setRowCount(len(self.shown))
         for r, row in enumerate(self.shown):
@@ -121,6 +128,28 @@ class ProblemsPanel(QDockWidget):
         t.setVisible(bool(self.shown))
         self.empty.setVisible(not self.shown)
 
+    def _folded(self, rows: list[Row]) -> list[Row]:
+        """The preferences missed under one rule become one line (dearest rule first), to unfold with a click:
+        a rule that is missed fifty times must not hide the others."""
+        rules: dict[str, list[Row]] = {}
+        for r in rows:
+            if r.kind == PREF:
+                rules.setdefault(r.key, []).append(r)
+        out = [r for r in rows if r.kind != PREF]
+        for key, rs in sorted(rules.items(), key=lambda kv: -sum(float(r.cost) for r in kv[1])):
+            if len(rs) == 1:
+                out += rs
+                continue
+            arrow = "▾" if key in self.open else "◂" if is_rtl() else "▸"
+            out.append(Row(f"{arrow} {rs[0].issue}", tr("{n} case(s)", n=len(rs)), f"{sum(float(r.cost) for r in rs):g}",
+                           tr("Click to hide them") if key in self.open else tr("Click to list them"), None, RULE, key))
+            out += rs if key in self.open else []
+        return out
+
     def _go(self, r: int):
+        if 0 <= r < len(self.shown) and self.shown[r].kind == RULE:
+            self.open ^= {self.shown[r].key}
+            self._fill()
+            return self.table.setCurrentCell(r, 0)
         if 0 <= r < len(self.shown) and self.shown[r].view:
             self.jump.emit(self.shown[r].view)

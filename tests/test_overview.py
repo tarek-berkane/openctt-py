@@ -1,7 +1,8 @@
 """The overview: its numbers, its ranking, and placing / removing from it."""
 import copy
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -11,6 +12,7 @@ from octt.model import Document, Ep, Epg, Placement
 from octt.rules.place import bad_slots, plan_place
 from octt.rules.soft import score, total
 from octt.ui import language
+from octt.ui.overview import Item
 from tests.fake_school import fake_school
 from tests.test_window import window
 
@@ -214,6 +216,100 @@ def test_arabic_mirrors_the_week_and_survives_a_language_switch_and_a_new_docume
         assert g.rows == [] and g.row is None
     finally:
         language.apply("en")
+
+
+def test_names_from_a_file_are_never_read_as_html():
+    from octt.ui.theme import plain
+    d = demo()
+    d.eps[1].name = "<img src='/etc/x.png'>"
+    w = window(d)
+    w.overview_act.trigger()
+    w.overview.grid.pick_line(1, reveal=True)
+    assert w.overview.title.text() == d.eps[1].name
+    assert w.overview.title.textFormat() == w.overview.text.textFormat() == Qt.PlainText
+    assert "<img" not in plain(d.eps[1].name) and "&lt;img" in plain(d.eps[1].name)
+
+
+def drag(w, start, end, drop=True):
+    v = w.overview.grid.viewport()
+    QTest.mousePress(v, Qt.LeftButton, Qt.NoModifier, start)
+    for p in (start + QPoint(QApplication.startDragDistance() + 1, 0), end):  # the first move only starts the drag
+        QApplication.sendEvent(v, QMouseEvent(QEvent.MouseMove, QPointF(p), v.mapToGlobal(QPointF(p)), Qt.NoButton, Qt.LeftButton, Qt.NoModifier))
+    if drop:
+        QTest.mouseRelease(v, Qt.LeftButton, Qt.NoModifier, end)
+
+
+def cell(w, slot):
+    g = w.overview.grid
+    i = next(i for i, r in enumerate(g.rows) if isinstance(r, overview.Line) and r.id == g.row)
+    return g._item_rect(Item("x", g._col(slot)), g.head_h + i * g.row_h - g.verticalScrollBar().value()).center().toPoint()
+
+
+def test_drag_moves_a_lesson_along_its_row_in_one_undo_step():
+    w = window(demo())
+    w.overview_act.trigger()
+    g = w.overview.grid
+    g.pick_line(1, reveal=True)
+    drag(w, cell(w, (0, 0)), cell(w, (3, 2)))
+    assert [(p.course_id, p.term, p.day) for p in w.doc.placements] == [(1, 3, 2)] and g.lesson == (1, 3, 2) and g.drag is None
+    w.undo.undo()
+    assert [(p.term, p.day) for p in w.doc.placements] == [(0, 0)]
+
+
+def test_drag_shows_the_best_places_and_refuses_the_rest():
+    d = demo()
+    d.teachers[1].blocked.add((3, 2))
+    w = window(d)
+    w.overview_act.trigger()
+    g = w.overview.grid
+    g.pick_line(1, reveal=True)
+    drag(w, cell(w, (0, 0)), cell(w, (3, 2)), drop=False)
+    kinds = {it.kind for it in g.items(lines(g.table)[1])}
+    assert g.drag == (1, 0, 0) and {"best", "no"} <= kinds and "unavailable" in w.statusBar().currentMessage()
+    w.overview.grab()
+    QTest.mouseRelease(g.viewport(), Qt.LeftButton, Qt.NoModifier, cell(w, (3, 2)))
+    assert [(p.term, p.day) for p in d.placements] == [(0, 0)] and g.drag is None
+    drag(w, cell(w, (0, 0)), cell(w, (2, 3)), drop=False)
+    QTest.keyClick(g, Qt.Key_Escape)
+    QTest.mouseRelease(g.viewport(), Qt.LeftButton, Qt.NoModifier, cell(w, (2, 3)))
+    assert [(p.term, p.day) for p in d.placements] == [(0, 0)] and w.undo.count() == 0
+
+
+def test_a_locked_lesson_or_schedule_cannot_be_dragged():
+    w = window(demo())
+    w.doc.placements[0].locked = True
+    w.overview_act.trigger()
+    g = w.overview.grid
+    g.pick_line(1, reveal=True)
+    drag(w, cell(w, (0, 0)), cell(w, (3, 2)))
+    assert w.doc.placements[0].term == 0 and "unlock" in w.statusBar().currentMessage() and "Locked" in w.overview.text.text()
+    w.doc.placements[0].locked = False
+    w.lock_act.trigger()
+    drag(w, cell(w, (0, 0)), cell(w, (3, 2)))
+    assert w.doc.placements[0].term == 0
+
+
+def test_drag_in_the_rooms_view_keeps_the_room():
+    d = demo()
+    d.placements[:] = [Placement(2, 0, 0, 1)]  # CS would fit the smaller lab too
+    w = window(d)
+    w.overview_act.trigger()
+    w.overview.grid.show_kind("room", 1)
+    drag(w, cell(w, (0, 0)), cell(w, (2, 1)))
+    assert d.placements == [Placement(2, 2, 1, 1)]
+
+
+def test_options_for_a_move_compare_with_leaving_the_lesson_where_it_is():
+    d = fake_school(40)
+    p = next(p for p in d.placements if not p.locked)
+    base = total(score(d))
+    for (t, day), o in overview.options(d, p.course_id, (p.term, p.day)).items():
+        gone, new, errs = plan_place(d, p.course_id, t, day, (p.term, p.day))
+        assert bool(errs) == bool(o.why)
+        if not errs:
+            full = copy.copy(d)
+            full.placements = [q for q in d.placements if q not in gone] + new
+            assert abs(total(score(full)) - base - o.cost) < 1e-9
 
 
 if __name__ == "__main__":

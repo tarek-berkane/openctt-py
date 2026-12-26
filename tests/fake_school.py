@@ -96,7 +96,7 @@ def fake_school(n: int = 100, seed: int = 7) -> Document:
     for i, (kind, lo, hi) in enumerate(kinds[:n], 1):
         counter[kind] = counter.get(kind, 0) + 1
         name = f"{kind} {counter[kind]}" if kind != "Room" else f"{'ABC'[counter[kind] % 3]}{100 + counter[kind]}"
-        d.rooms[i] = Room(i, name, rnd.randint(lo, hi))
+        d.rooms[i] = Room(i, name, rnd.randint(lo, hi), kind={"Room": "", "Amphi": "Lecture hall"}.get(kind, kind))
         if kind in ("Lab", "Computer lab"):
             labs.add(i)
         if kind == "Gym":
@@ -187,7 +187,7 @@ def fake_school(n: int = 100, seed: int = 7) -> Document:
         ls = rnd.choices((1, 2, 3, 4, 5), (1, 3, 4, 3, 1))[0]
         kw = {}
         if s in GYM_SUBJECTS and gyms:
-            kw["allowed_rooms"] = set(gyms)
+            kw["room_kind"] = "Gym"
         elif rnd.random() < 0.08 and ls >= 2:
             kw["blocks"] = [2, 1, ls // 2]  # double periods
         add(e, s, ls, min(sizes[e], 300), **kw)

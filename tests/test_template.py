@@ -190,6 +190,41 @@ def test_cli_export_takes_a_template_and_fails_cleanly_on_a_bad_one():
     assert p.returncode != 0 and "unknown placeholder" in p.stderr
 
 
+def test_only_files_of_the_template_folder_are_embedded():
+    d = tdir()
+    (d / "tpl").mkdir()
+    for f in (d / "private.png", d / "tpl" / "logo.png"):
+        img = QImage(4, 4, QImage.Format_RGB32)
+        img.fill(QColor("#0c0"))
+        img.save(str(f))
+    (d / "tpl" / "link.png").symlink_to(d / "private.png")
+    for ref in ("../private.png", str(d / "private.png"), "link.png", "C:\\x\\y.png", "\\\\host\\share\\y.png"):
+        assert "base64" not in template.inline_assets(f'<img src="{ref}">', d / "tpl"), ref
+    assert "base64" in template.inline_assets('<img src="logo.png">', d / "tpl")
+
+
+def test_a_name_in_the_timetable_cannot_pull_in_a_file():
+    d = tdir()
+    img = QImage(4, 4, QImage.Format_RGB32)
+    img.fill(QColor("#0c0"))
+    img.save(str(d / "logo.png"))
+    out = tdir() / "o.html"
+    write(pages(), str(out), Style(template=tpl_file("{{institution}}{{content}}", d)), {"institution": "url(logo.png)", "year": ""})
+    h = out.read_text(encoding="utf-8")
+    assert "url(logo.png)" in h and "base64" not in h
+
+
+def test_exported_pages_forbid_scripts_before_anything_the_template_says():
+    for text in ("<script>x</script>{{content}}", "<!-- a --><script>x</script><!-- b --><!DOCTYPE html><html><body>{{content}}</body></html>",
+                 "<!--><script>x</script>--><!DOCTYPE html><html><body>{{content}}</body></html>",
+                 "<!-- c --><!DOCTYPE html><script>x</script><html><head></head><body>{{content}}</body></html>",
+                 "<html><head><script>x</script></head><body>{{content}}</body></html>"):
+        out = tdir() / "o.html"
+        write(pages(), str(out), Style(template=tpl_file(text)), META)
+        h = out.read_text(encoding="utf-8")
+        assert h.startswith("<!doctype html><meta") and h.index("script-src 'none'") < h.index("<script>")
+
+
 if __name__ == "__main__":
     import os
     for name, fn in list(globals().items()):

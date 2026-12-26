@@ -33,6 +33,7 @@ def test_teacher_override_replaces_global_limit_for_that_teacher_only():
 def test_class_override_only_affects_that_class():
     d = demo()
     d.placements = [Placement(1, 1, 0, 1), Placement(3, 1, 1, 2)]  # both classes start at period 2
+    d.params["student_start"] = 1
     assert [k for k in keys(d) if k[0] == "student_start"] == [("student_start", "5A"), ("student_start", "5B")]
     d.eps[1].limits = {"student_start": 2}
     assert [k for k in keys(d) if k[0] == "student_start"] == [("student_start", "5B")]
