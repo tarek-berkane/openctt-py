@@ -230,6 +230,33 @@ def test_names_from_a_file_are_never_read_as_html():
     assert "<img" not in plain(d.eps[1].name) and "&lt;img" in plain(d.eps[1].name)
 
 
+def test_no_label_or_side_panel_tip_reads_a_name_as_html():
+    from PySide6.QtWidgets import QLabel
+    from octt.ui.manage import ManageDialog
+    from octt.ui.solve_dialog import SolveDialog
+    from octt.ui.freetime_dialog import FreeTimeDialog
+    evil = '<img src="file:///x.png">'
+    d = demo()
+    for table in (d.epgs, d.eps, d.teachers, d.rooms, d.courses):
+        for x in table.values():
+            x.name = evil + str(x.id)
+    d.institution = evil
+    w = window(d)
+    for i in range(w.tree.topLevelItemCount()):
+        assert "<img" not in w.tree.topLevelItem(i).toolTip(0)
+    w.manage("course")
+    from PySide6.QtCore import Qt as Q
+    dialogs = [w, w.manager, SolveDialog(w, d), FreeTimeDialog(w)]
+    for dlg in dialogs:
+        for attr in ("err", "status", "effect", "summary", "together", "title_lbl", "summary_lbl", "banner"):
+            if isinstance(lbl := getattr(dlg, attr, None), QLabel):
+                assert lbl.textFormat() == Q.PlainText, (type(dlg).__name__, attr)
+        for lbl in dlg.findChildren(QLabel):
+            assert evil not in lbl.text() or lbl.textFormat() == Q.PlainText, (type(dlg).__name__, lbl.text())
+    for page in w.manager.pages.values():
+        assert page.err.textFormat() == Q.PlainText
+
+
 def drag(w, start, end, drop=True):
     v = w.overview.grid.viewport()
     QTest.mousePress(v, Qt.LeftButton, Qt.NoModifier, start)

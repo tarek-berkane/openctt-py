@@ -63,9 +63,9 @@ class SolveDialog(QDialog):
         self.scratch = QCheckBox(tr("Start from scratch (discard unlocked lessons)"))
         self.count = QSpinBox(minimum=1, maximum=10, value=3)
         self.seconds = QDoubleSpinBox(minimum=1, maximum=3600, value=20, suffix=" " + tr("s"))
-        self.status = QLabel(tr("Ready."))
+        self.status = QLabel(tr("Ready."), textFormat=Qt.PlainText)
         self.status.setWordWrap(True)
-        self.effect = QLabel(wordWrap=True)  # what the picked timetable changes on the real grid
+        self.effect = QLabel(wordWrap=True, textFormat=Qt.PlainText)  # what the picked timetable changes on the real grid
         self.bar = QProgressBar(maximum=100, value=0)
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels(["#", tr("Preferences missed"), tr("Penalty"), tr("Differs from #1"), tr("Biggest issues")])

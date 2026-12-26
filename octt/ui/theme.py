@@ -5,8 +5,9 @@
 """The few colours the windows set by hand, in one place (everything else follows the palette)."""
 from html import escape
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
 
 AMBER, AMBER_DARK, AMBER_INK = "#f59e0b", "#b45309", "#1c1917"  # the "schedule is locked" colour; ink is dark on amber in any theme
 
@@ -79,3 +80,10 @@ def select_row(table, row: int):
     """QTableView.selectRow, but reliable: Qt looks for a column under a pixel, and in a right-to-left table that was
     just filled there is none yet, so it selects nothing (after solving in Arabic, Apply stayed off)."""
     table.setCurrentIndex(table.model().index(row, 0))
+
+
+def error_box(parent, title: str, text: str):
+    """QMessageBox.critical for a text with a path or a name in it: shown as it is, never read as HTML."""
+    box = QMessageBox(QMessageBox.Critical, title, text, QMessageBox.Ok, parent)
+    box.setTextFormat(Qt.PlainText)
+    box.exec()

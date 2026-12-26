@@ -42,7 +42,7 @@ class NewDocumentDialog(QDialog):
         self.first.setLayoutDirection(Qt.LeftToRight)  # Qt reverses the sections of a time in RTL ("00:08")
         self.minutes = QSpinBox(minimum=5, maximum=240, value=45, suffix=" " + tr("min"))
         self.gap = QSpinBox(minimum=0, maximum=120, value=5, suffix=" " + tr("min"))
-        self.info = QLabel()
+        self.info = QLabel(textFormat=Qt.PlainText)
         self.info.setWordWrap(True)
         form = QFormLayout()
         form.addRow(tr("Institution"), self.institution)

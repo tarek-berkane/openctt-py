@@ -128,7 +128,8 @@ class MainWindow(QMainWindow):
         self.title_lbl.setFont(f)
         self.summary_lbl.setForegroundRole(QPalette.PlaceholderText)  # palette roles, not stylesheets: they follow the theme
         self.banner.setWordWrap(True)
-        self.title_lbl.setTextFormat(Qt.PlainText)  # it shows names from the file: never read them as HTML
+        for lbl in (self.title_lbl, self.summary_lbl, self.banner):  # they show names from the file: never read them as HTML
+            lbl.setTextFormat(Qt.PlainText)
         self.hint_box = QFrame(objectName="hint")  # what to do next, with the buttons that do it
         hb = QHBoxLayout(self.hint_box)
         hb.setContentsMargins(8, 4, 8, 4)
@@ -496,6 +497,7 @@ class MainWindow(QMainWindow):
         note = tr("The undo history cannot be recovered.")
         if orphan.newer_on_disk():
             note += " " + tr("The file was changed on disk after this copy was made: saving will replace those changes.")
+        box.setTextFormat(Qt.PlainText)  # it shows a file name
         box.setInformativeText(note)
         yes = box.addButton(tr("Recover"), QMessageBox.AcceptRole)
         no = box.addButton(tr("Discard"), QMessageBox.DestructiveRole)
@@ -509,7 +511,7 @@ class MainWindow(QMainWindow):
         try:
             doc = orphan.load()
         except (OSError, ValueError) as e:
-            QMessageBox.critical(self, tr("Cannot open file"), f"{orphan.doc_file}\n\n{e}")
+            theme.error_box(self, tr("Cannot open file"), f"{orphan.doc_file}\n\n{e}")
             return False
         self.load(doc, orphan.path)
         self.undo.resetClean()  # unsaved by definition
@@ -556,6 +558,7 @@ class MainWindow(QMainWindow):
         name = os.path.basename(self.path) if self.path else tr("Untitled")
         box = QMessageBox(QMessageBox.Warning, tr("Unsaved changes"), tr("Save changes to {name}?", name=name),
                           QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, self)
+        box.setTextFormat(Qt.PlainText)  # it shows a file name
         box.setInformativeText(tr("Your changes will be lost if you don't save them."))
         r = box.exec()
         return self.save() if r == QMessageBox.Save else r == QMessageBox.Discard
@@ -573,7 +576,7 @@ class MainWindow(QMainWindow):
         try:
             doc = io.load(path)
         except (OSError, ValueError) as e:
-            QMessageBox.critical(self, tr("Cannot open file"),
+            theme.error_box(self, tr("Cannot open file"),
                                  tr("{name} is not a valid timetable.", name=os.path.basename(path)) + f"\n\n{e}")
             return
         imported = io.is_octt(path)
@@ -602,7 +605,7 @@ class MainWindow(QMainWindow):
         try:
             io.save(self.doc, path)
         except OSError as e:
-            QMessageBox.critical(self, tr("Cannot save"), f"{path}\n\n{e}")
+            theme.error_box(self, tr("Cannot save"), f"{path}\n\n{e}")
             return False
         self.path = path
         self.prefs.setValue("recent", push_recent(self.recent(), path))
@@ -650,7 +653,7 @@ class MainWindow(QMainWindow):
                 tops[name] = head(name, "" if g in empty else name)  # "" = the groups without classes, whatever their number
             parent = tops.get(name, self.tree)
             gi = QTreeWidgetItem(parent, [re.sub(r"^\s*[—–-]\s*", "", g.name[len(name):]) if name and g not in empty else g.name])
-            gi.setToolTip(0, g.name)
+            gi.setToolTip(0, theme.plain(g.name))
             gi.setData(0, KIND, ("epg", g.id))
             gi.setData(0, NAME, g.name)
             for ep in sorted((x for x in d.eps.values() if x.epg_id == g.id), key=lambda x: views.sort_key(x.name)):

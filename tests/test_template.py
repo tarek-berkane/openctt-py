@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 from octt import reports, template
 from octt.export import Style, write
 from octt.model import Document
+from octt.pdf import write_pdf
 from octt.ui.report_dialog import ReportDialog
 from tests.test_reports import full_demo, pages_in
 
@@ -223,6 +224,41 @@ def test_exported_pages_forbid_scripts_before_anything_the_template_says():
         write(pages(), str(out), Style(template=tpl_file(text)), META)
         h = out.read_text(encoding="utf-8")
         assert h.startswith("<!doctype html><meta") and h.index("script-src 'none'") < h.index("<script>")
+
+
+def drawn_in_pdf(ref: str, base: Path) -> bool:
+    """Export a template with this picture to PDF; is anything red on the page?"""
+    from PySide6.QtCore import QSize
+    from PySide6.QtPdf import QPdfDocument
+    out = tdir() / "o.pdf"
+    write_pdf(pages(), str(out), Style(template=tpl_file(f'<img src="{ref}" width="400" height="400">{{{{content}}}}', base)), META)
+    doc = QPdfDocument()
+    doc.load(str(out))
+    img = doc.render(0, QSize(300, 420))
+    at = (img.pixelColor(x, y) for x in range(0, 300, 3) for y in range(0, 420, 3))
+    return any(c.alpha() > 200 and c.red() > 200 and c.green() < 60 and c.blue() < 60 for c in at)  # pictures are compressed: not exact
+
+
+def test_pdf_draws_the_templates_own_pictures_and_never_opens_others():
+    import base64
+    d = tdir()
+    (d / "tpl").mkdir()
+    red = QImage(60, 60, QImage.Format_RGB32)
+    red.fill(QColor("#ff0000"))
+    for f in (d / "secret.png", d / "tpl" / "logo.png"):
+        red.save(str(f))
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="60">%s</svg>'
+    pic = '<image width="60" height="60" xlink:href="%s"/>'
+    own = "data:image/png;base64," + base64.b64encode((d / "secret.png").read_bytes()).decode()
+    (d / "tpl" / "shape.svg").write_text(svg % '<rect width="60" height="60" fill="#ff0000"/>')
+    (d / "tpl" / "holds.svg").write_text(svg % pic % own)
+    (d / "tpl" / "names.svg").write_text(svg % pic % (d / "secret.png"))
+    names = base64.b64encode((d / "tpl" / "names.svg").read_bytes()).decode()
+    for ref in ("logo.png", "shape.svg", "holds.svg", own):
+        assert drawn_in_pdf(ref, d / "tpl"), ref[:60]
+    for ref in (str(d / "secret.png"), f"file://{d}/secret.png", "../secret.png", "names.svg", "data:image/svg+xml;base64," + names,
+                "data:image/png;base64," + names):
+        assert not drawn_in_pdf(ref, d / "tpl"), ref[:60]
 
 
 if __name__ == "__main__":

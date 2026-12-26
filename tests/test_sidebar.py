@@ -307,7 +307,7 @@ def test_tree_gathers_years_sorts_names_and_puts_empty_groups_aside():
     assert kinds_of(w) == [("epg", 3), (HEAD, "Physics"), (HEAD, "")]
     law, physics, empty = (w.tree.topLevelItem(i) for i in range(3))
     assert [law.child(i).text(0) for i in range(2)] == ["L9", "L10"]
-    assert [physics.child(i).text(0) for i in range(2)] == ["Year 1", "Year 2"] and physics.child(0).toolTip(0) == "Physics — Year 1"
+    assert [physics.child(i).text(0) for i in range(2)] == ["Year 1", "Year 2"] and "Physics — Year 1" in physics.child(0).toolTip(0)
     assert empty.text(0) == "Groups without classes (1)" and not empty.isExpanded() and physics.isExpanded()
     assert [w.teachers.item(i).text() for i in range(3)] == ["Élise", "Fred", "Zoé"] and w.rooms.item(0).text().startswith("Room 9")
     w.tree.setCurrentItem(physics)  # a heading is nothing to edit or delete

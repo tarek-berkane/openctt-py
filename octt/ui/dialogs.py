@@ -299,7 +299,7 @@ class EditDialog(QDialog):
         super().__init__(parent)
         self.editor, self.entity = editor, None
         self.setWindowTitle(tr(editor.title))
-        self.err = QLabel()
+        self.err = QLabel(textFormat=Qt.PlainText)
         theme.mark(self.err)
         self.err.setWordWrap(True)
         box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)

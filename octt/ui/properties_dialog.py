@@ -46,7 +46,7 @@ class PropertiesDialog(QDialog):
         for w in (self.count, self.minutes, self.gap):
             w.valueChanged.connect(self._periods_edited)
         self.first.timeChanged.connect(self._periods_edited)
-        self.info = QLabel()
+        self.info = QLabel(textFormat=Qt.PlainText)
         self.info.setWordWrap(True)
         form = QFormLayout()
         form.addRow(tr("Institution"), self.institution)

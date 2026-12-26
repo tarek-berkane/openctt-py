@@ -183,7 +183,7 @@ def test_open_invalid_file_reports_instead_of_crashing():
     bad = Path(tempfile.mkdtemp()) / "bad.json"
     bad.write_text("{not json")
     shown = []
-    undo = patch(QMessageBox, "critical", staticmethod(lambda *a, **k: shown.append(a[2])))
+    undo = patch(QMessageBox, "exec", lambda box: shown.append(box.text()) or box.textFormat() == Qt.PlainText or shown.clear())
     try:
         w.open(str(bad))
     finally:

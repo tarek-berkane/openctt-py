@@ -33,7 +33,7 @@ class Item(QTableWidgetItem):
             self.setTextAlignment(Qt.AlignTrailing | Qt.AlignVCenter)  # numbers line up on their last digit
         if warn:
             self.setForeground(QBrush(QColor(theme.error_color())))
-            self.setToolTip(warn)
+            self.setToolTip(theme.plain(warn))
 
     def __lt__(self, other):
         return self.data(SORT) < other.data(SORT)
@@ -165,7 +165,7 @@ class Page(QWidget):
         self.heading.setFont(f)
         self.scroll = QScrollArea(widgetResizable=True)
         self.scroll.setFrameShape(QScrollArea.NoFrame)
-        self.err = QLabel(wordWrap=True)
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
         theme.mark(self.err)
         self.save_btn = QPushButton(tr("Save"))
         self.revert_btn = QPushButton(tr("Revert"))
@@ -418,7 +418,7 @@ class PasteDialog(QDialog):
         self.preview.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.preview.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.preview.horizontalHeader().setStretchLastSection(True)
-        self.err = QLabel(wordWrap=True)
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
         theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.box.accepted.connect(self.accept)

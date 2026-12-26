@@ -4,7 +4,7 @@
 # the License, or (at your option) any later version. See the LICENSE file.
 from pathlib import Path
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import Qt, QSettings
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QFontComboBox, QPushButton, QSpinBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
                                QLineEdit, QVBoxLayout, QWidget)
@@ -47,7 +47,7 @@ class ReportDialog(QDialog):
         rl.setContentsMargins(0, 0, 0, 0)
         for w_ in (self.tpl, pick, clear, sample):
             rl.addWidget(w_, 1 if w_ is self.tpl else 0)
-        self.msg = QLabel()
+        self.msg = QLabel(textFormat=Qt.PlainText)
         theme.mark(self.msg)
         form = QFormLayout()
         form.addRow(tr("Report"), self.kind)

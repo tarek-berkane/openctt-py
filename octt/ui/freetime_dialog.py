@@ -40,9 +40,9 @@ class FreeTimeDialog(QDialog):
         t.verticalHeader().setMinimumSectionSize(40)
         t.verticalHeader().setDefaultAlignment(Qt.AlignCenter)
         t.itemSelectionChanged.connect(self._update)
-        self.summary = QLabel(wordWrap=True)
-        self.together = QLabel(wordWrap=True)  # the selection's real effect: lessons together are not the sum of each
-        self.err = QLabel(wordWrap=True)
+        self.summary = QLabel(wordWrap=True, textFormat=Qt.PlainText)
+        self.together = QLabel(wordWrap=True, textFormat=Qt.PlainText)  # the selection's real effect: lessons together are not the sum of each
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
         theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Cancel)
         self.add_btn = self.box.addButton("", QDialogButtonBox.AcceptRole)
