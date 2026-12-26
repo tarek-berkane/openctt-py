@@ -3,14 +3,18 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """Find free time for an extra session: describe it with the course form, see every slot where it fits now
-(best first), pick one or more and add it as a course with those lessons placed and locked."""
-from PySide6.QtCore import QTimer
+(best first) on a week, pick one or more and add it as a course with those lessons placed and locked."""
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QBrush
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
                                QTableWidget, QTableWidgetItem, QVBoxLayout)
 
 from octt import freetime
-from octt.i18n import N_, t as tr
+from octt.i18n import t as tr
 from octt.ui.dialogs import KINDS, CourseEditor
+from octt.ui import theme
+from octt.ui.overview import colors
+from octt.ui.theme import plain
 
 
 class FreeTimeDialog(QDialog):
@@ -26,21 +30,20 @@ class FreeTimeDialog(QDialog):
         self.timer = QTimer(self, singleShot=True, interval=250, timeout=self.search)  # search once typing stops
         e.changed(lambda *_: self.timer.start())
 
-        t = self.table = QTableWidget(0, 4)
-        t.setHorizontalHeaderLabels([tr(h) for h in (N_("Day"), N_("Period"), N_("Free rooms"), N_("Penalty change"))])
-        t.horizontalHeaderItem(2).setToolTip(tr("The first one, the smallest that fits, is booked."))
-        t.horizontalHeaderItem(3).setToolTip(tr("How much the timetable's soft penalty changes with one lesson here. Lower is better."))
-        t.setSelectionBehavior(QAbstractItemView.SelectRows)
-        t.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        t = self.week = QTableWidget(len(win.doc.terms), len(win.doc.days))
+        t.setHorizontalHeaderLabels(win.doc.days)
+        t.setVerticalHeaderLabels([f"{i + 1}\n{x}" for i, x in enumerate(win.doc.terms)])
+        t.setSelectionMode(QAbstractItemView.MultiSelection)  # a click picks a period, another click drops it
         t.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        t.verticalHeader().hide()
-        t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        t.horizontalHeader().setStretchLastSection(True)
+        t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        t.verticalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        t.verticalHeader().setMinimumSectionSize(40)
+        t.verticalHeader().setDefaultAlignment(Qt.AlignCenter)
         t.itemSelectionChanged.connect(self._update)
-        self.summary = QLabel(wordWrap=True)
-        self.together = QLabel(wordWrap=True)  # the selection's real effect: lessons together are not the sum of each
-        self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        self.summary = QLabel(wordWrap=True, textFormat=Qt.PlainText)
+        self.together = QLabel(wordWrap=True, textFormat=Qt.PlainText)  # the selection's real effect: lessons together are not the sum of each
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
+        theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Cancel)
         self.add_btn = self.box.addButton("", QDialogButtonBox.AcceptRole)
         self.box.accepted.connect(self.accept)
@@ -60,22 +63,38 @@ class FreeTimeDialog(QDialog):
         lay.addLayout(cols, 1)
         lay.addWidget(self.err)
         lay.addWidget(self.box)
-        self.resize(1000, 520)
+        self.resize(1100, 600)
         self.search()
 
     def search(self):
         self.timer.stop()  # this search is the fresh one
         c, doc = self.editor.result(), self.win.doc
         self.found = freetime.find(doc, c) if c.ep_id is not None and c.teacher_id is not None else []
-        t = self.table
-        t.setRowCount(len(self.found))
-        for r, f in enumerate(self.found):
-            names = [doc.rooms[i].name for i in f.rooms]
-            rooms = ", ".join(names[:4]) + (" …" if len(names) > 4 else "")
-            for col, text in enumerate((doc.days[f.day], doc.terms[f.term], rooms, f"\u200e{f.penalty:+g}")):  # LRM: '+2' must not turn into '2+' in Arabic
-                t.setItem(r, col, QTableWidgetItem(text))
+        why = freetime.why_not(doc, c) if c.ep_id is not None and c.teacher_id is not None else {}
+        col, t = colors(), self.week
+        t.blockSignals(True)
+        t.clearSelection()
+        for (term, day), text in why.items():
+            it = QTableWidgetItem()
+            it.setFlags(Qt.NoItemFlags)
+            it.setBackground(QBrush(col["off"], Qt.BDiagPattern))
+            it.setToolTip(plain(text))
+            t.setItem(term, day, it)
+        for i, f in enumerate(self.found):
+            best = i < 3 and f.penalty <= max(0, self.found[0].penalty)
+            it = QTableWidgetItem((f"{i + 1} · " if best else "") + doc.rooms[f.rooms[0]].name)
+            it.setTextAlignment(Qt.AlignCenter)
+            if best or f.penalty <= 0:
+                it.setBackground(col["best" if best else "ok"])
+                it.setForeground(col["ink" if best else "ok_ink"])
+            names = [doc.rooms[r].name for r in f.rooms]
+            it.setToolTip(plain((tr("Meets the preferences") if f.penalty <= 0 else tr("Misses more preferences")) + "\n" +
+                                tr("Free rooms") + ": " + ", ".join(names[:8]) + (" …" if len(names) > 8 else "")))
+            it.setData(Qt.UserRole, i)
+            t.setItem(f.term, f.day, it)
+        t.blockSignals(False)
         self.summary.setText(
-            tr("{n} free slot(s), best first. Select one or more (Ctrl+click), then add.", n=len(self.found))
+            tr("Click the periods you want: 1, 2 and 3 are the best, green ones meet the preferences. Each free period shows the room that will be booked.")
             if self.found else
             tr("No slot has the class, the teacher and a fitting room free at once. Try another teacher, "
                "fewer students, a sub-group or other rooms."))
@@ -83,17 +102,17 @@ class FreeTimeDialog(QDialog):
         self._update()
 
     def picked(self) -> list:
-        return [self.found[r] for r in sorted({i.row() for i in self.table.selectedIndexes()})]
+        return [self.found[i] for i in sorted(it.data(Qt.UserRole) for it in self.week.selectedItems())]
 
     def _update(self):
         picks = self.picked()
         n = len(picks)
-        if n > 1:
+        if n:
             change = freetime.effect(self.win.doc, self.editor.result(), freetime.rooms(picks))
-            self.together.setText(tr("Together: {n} lesson(s), penalty change {p}", n=n, p=f"\u200e{change:+g}"))
+            self.together.setText(tr("{n} lesson(s) picked.", n=n) + " " + (tr("Meets the preferences") if change <= 0 else tr("Misses more preferences")))
         else:
             self.together.clear()
-        self.add_btn.setText(tr("Add with {n} lesson(s)", n=n))
+        self.add_btn.setText(tr("Add {n} lesson(s)", n=n) if n else tr("Add"))
         self.add_btn.setEnabled(n > 0)
 
     def accept(self):

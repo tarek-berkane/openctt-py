@@ -10,7 +10,7 @@ class / teacher / room) can be limited to one entity via `entity`.
 from dataclasses import dataclass
 from html import escape
 
-from octt.i18n import N_, is_rtl, t as tr
+from octt.i18n import N_, is_rtl, iso, t as tr
 from octt.model import Document
 from octt.views import color as _color
 
@@ -103,7 +103,7 @@ def room_pages(doc: Document, entity: int | None = None) -> list[Page]:
         mine = [(p, doc.courses[p.course_id]) for p in doc.placements if p.room_id == r.id]
         body = _timetable(doc, ((p, f"<b>{_name(c)}</b><br>{escape(doc.eps[c.ep_id].name)}"
                                     f" · {escape(doc.teachers[c.teacher_id].name)}") for p, c in mine))
-        pages.append(Page(escape(tr("Room {name} ({n} seats)", name=r.name, n=r.capacity)), _subtitle(doc), body))
+        pages.append(Page(escape(tr("Room {name} ({n} seats)", name=iso(r.name), n=r.capacity)), _subtitle(doc), body))
     return pages
 
 

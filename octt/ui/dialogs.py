@@ -6,15 +6,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QSpinBox, QVBoxLayout, QWidget)
 
-from octt import ops
+from octt import ops, views
 from octt.i18n import N_, t as tr
 from octt.model import Course, Document, Ep, Epg, Room, Teacher
 from octt.rules.soft import BLOCKS, BLOCKS_DEFAULT, STUDENT_KEYS, TEACHER_KEYS, defaults
 from octt.ui.slots import Slots
+from octt.ui import theme
 
 CHECKABLE = Qt.ItemIsUserCheckable | Qt.ItemIsEnabled
 
@@ -33,6 +35,24 @@ class Checklist(QListWidget):
                 if self.item(i).checkState() == Qt.Checked}
 
 
+def by_name(rows: dict) -> list:
+    return sorted(rows.values(), key=lambda x: views.sort_key(x.name))
+
+
+class KindPicker(QComboBox):
+    """A room type: one already in use, or a new one typed in; empty = none."""
+
+    def __init__(self, doc: Document, current: str, empty: str):
+        super().__init__()
+        self.setEditable(True)
+        self.addItems(["", *ops.kinds(doc)])
+        self.setCurrentText(current)
+        self.lineEdit().setPlaceholderText(empty)
+
+    def value(self) -> str:
+        return self.currentText().strip()
+
+
 class RoomPicker(QWidget):
     """'Any room' (None) or an explicit set of rooms."""
 
@@ -40,7 +60,7 @@ class RoomPicker(QWidget):
         super().__init__()
         self.only = QCheckBox(tr("Only these rooms"))
         self.only.setChecked(allowed is not None)
-        self.list = Checklist([(r.id, r.name) for r in doc.rooms.values()], allowed or set())
+        self.list = Checklist([(r.id, r.name) for r in by_name(doc.rooms)], allowed or set())
         self.list.setMaximumHeight(90)
         self.list.setEnabled(allowed is not None)
         self.only.toggled.connect(self.list.setEnabled)
@@ -155,7 +175,7 @@ class EpEditor(Editor):
         self.name = QLineEdit(e.name if e else "")
         self.name.setPlaceholderText(tr("e.g. 5A"))
         self.epg = QComboBox()
-        for g in doc.epgs.values():
+        for g in by_name(doc.epgs):
             self.epg.addItem(g.name, g.id)
         self.epg.setCurrentIndex(max(self.epg.findData(e.epg_id if e else epg_id), 0))
         self.slots = Slots(doc, e.blocked if e else set())
@@ -199,13 +219,15 @@ class RoomEditor(Editor):
         self.id = r.id if r else ops.next_id(doc.rooms)
         self.name = QLineEdit(r.name if r else "")
         self.cap = QSpinBox(minimum=0, maximum=100000, value=r.capacity if r else 30)
+        self.kind = KindPicker(doc, r.kind if r else "", tr("ordinary room; or e.g. Lab, Gym, Lecture hall"))
         self.slots = Slots(doc, r.blocked if r else set())
         self.form.addRow(tr("Name"), self.name)
         self.form.addRow(tr("Capacity"), self.cap)
+        self.form.addRow(tr("Type"), self.kind)
         self.form.addRow(tr("Available"), self.slots)
 
     def result(self) -> Room:
-        return Room(self.id, self.name.text().strip(), self.cap.value(), self.slots.blocked())
+        return Room(self.id, self.name.text().strip(), self.cap.value(), self.slots.blocked(), self.kind.value())
 
 
 class CourseEditor(Editor):
@@ -217,11 +239,11 @@ class CourseEditor(Editor):
         self.id = c.id if c else ops.next_id(doc.courses)
         self.name = QLineEdit(c.name if c else "")
         self.ep = QComboBox()
-        for e in doc.eps.values():
+        for e in sorted(doc.eps.values(), key=lambda e: views.sort_key(f"{doc.epgs[e.epg_id].name} / {e.name}")):
             self.ep.addItem(f"{doc.epgs[e.epg_id].name} / {e.name}", e.id)
         self.ep.setCurrentIndex(max(self.ep.findData(c.ep_id if c else ep_id), 0))
         self.teacher = QComboBox()
-        for t in doc.teachers.values():
+        for t in by_name(doc.teachers):
             self.teacher.addItem(t.name, t.id)
         if c:
             self.teacher.setCurrentIndex(self.teacher.findData(c.teacher_id))
@@ -229,22 +251,24 @@ class CourseEditor(Editor):
         self.students = QSpinBox(minimum=0, maximum=100000, value=c.students if c else 0)
         self.group = QLineEdit(c.group if c else "")
         self.group.setPlaceholderText(tr("empty = whole class"))
+        self.room_kind = KindPicker(doc, c.room_kind if c else "", tr("any; ordinary rooms first"))
         self.rooms = RoomPicker(doc, c.allowed_rooms if c else None)
         others = [(o.id, f"{doc.eps[o.ep_id].name}: {o.name} {o.group}".strip())
                   for o in doc.courses.values() if o.id != self.id]
+        others.sort(key=lambda x: views.sort_key(x[1]))
         self.ht = Checklist(others, set(c.hold_together) if c else set())
         self.ht.setMaximumHeight(90)
         self.blocks = BlocksEditor(self.lessons.value(), c.blocks if c else None)
         for label, w in ((tr("Name"), self.name), (tr("Class"), self.ep), (tr("Teacher"), self.teacher),
                          (tr("Lessons / week"), self.lessons), (tr("Students"), self.students),
-                         (tr("Sub-group"), self.group), (tr("Rooms"), self.rooms), (tr("Hold together with"), self.ht),
+                         (tr("Sub-group"), self.group), (tr("Room type"), self.room_kind), (tr("Rooms"), self.rooms), (tr("Hold together with"), self.ht),
                          (tr("Lesson blocks"), self.blocks)):
             self.form.addRow(label, w)
 
     def result(self) -> Course:
         return Course(self.id, self.name.text().strip(), self.ep.currentData(), self.teacher.currentData(),
                       self.lessons.value(), self.students.value(), self.group.text().strip(),
-                      self.rooms.value(), sorted(self.ht.value()), self.blocks.value())
+                      self.rooms.value(), sorted(self.ht.value()), self.blocks.value(), self.room_kind.value())
 
 
 @dataclass(frozen=True)
@@ -275,8 +299,8 @@ class EditDialog(QDialog):
         super().__init__(parent)
         self.editor, self.entity = editor, None
         self.setWindowTitle(tr(editor.title))
-        self.err = QLabel()
-        self.err.setStyleSheet("color: #b00020")
+        self.err = QLabel(textFormat=Qt.PlainText)
+        theme.mark(self.err)
         self.err.setWordWrap(True)
         box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         box.accepted.connect(self.accept)
@@ -300,14 +324,26 @@ class EditDialog(QDialog):
 # key -> (label, limit label or None). Order = display order, grouped by the key prefix.
 SETTINGS_ROWS = {
     "teacher_days": (N_("Max days per week"), N_("days")),
-    "teacher_daily": (N_("Max hours per day"), N_("hours")),
-    "teacher_continuous": (N_("Max hours in a row"), N_("hours")),
+    "teacher_daily": (N_("Max lessons per day"), N_("lessons")),
+    "teacher_continuous": (N_("Max lessons in a row"), N_("lessons")),
     "student_days": (N_("Max days per week"), N_("days")),
-    "student_daily": (N_("Max hours per day"), N_("hours")),
-    "student_continuous": (N_("Max hours in a row"), N_("hours")),
+    "student_daily": (N_("Max lessons per day"), N_("lessons")),
+    "student_continuous": (N_("Max lessons in a row"), N_("lessons")),
     "student_gaps": (N_("Gaps (up to this many empty periods count)"), N_("periods")),
-    "student_start": (N_("Preferred first period"), N_("period")),
+    "student_start": (N_("Latest first period"), N_("period")),
     "course_blocks": (N_("Lesson blocks (fixed table by lessons/week)"), None),
+}
+# key -> what breaking the limit costs, in plain words (shown under the row)
+SETTINGS_HELP = {
+    "teacher_days": N_("A teacher with lessons on more days than this in a week is penalised."),
+    "teacher_daily": N_("A teacher with more lessons than this on one day is penalised."),
+    "teacher_continuous": N_("A teacher with more lessons than this back to back, without a free period, is penalised."),
+    "student_days": N_("A class with lessons on more days than this in a week is penalised."),
+    "student_daily": N_("A class with more lessons than this on one day is penalised."),
+    "student_continuous": N_("A class with more lessons than this back to back, without a free period, is penalised."),
+    "student_gaps": N_("A free period between two lessons of a class on the same day is penalised, if the gap is this short or shorter."),
+    "student_start": N_("A class whose day starts later than this period is penalised (1 = the first period)."),
+    "course_blocks": N_("A course whose weekly lessons are not split into the usual blocks is penalised (4 lessons = two double lessons)."),
 }
 GROUPS = {"teacher": N_("Teachers"), "student": N_("Students (per class / group)"), "course": N_("Courses")}
 
@@ -346,7 +382,13 @@ class SettingsDialog(QDialog):
                 self.weight[key] = QDoubleSpinBox(minimum=0, maximum=1000, decimals=2, singleStep=0.5)
                 grid.addWidget(self.weight[key], row, 3)
                 row += 1
-        lay.addWidget(QLabel(tr("Weight 0 = off. Lower total penalty is better; the solver minimises it.")))
+                note = QLabel(tr(SETTINGS_HELP[key]), wordWrap=True, indent=12)
+                note.setForegroundRole(QPalette.PlaceholderText)
+                lbl.setToolTip(note.text())
+                grid.addWidget(note, row, 0, 1, 4)
+                row += 1
+        lay.addWidget(QLabel(wordWrap=True, text=tr("Weight = how much each violation costs: 5 matters five times as much as 1, 0 switches it off. "
+                      "Lower total penalty is better; the solver minimises it.")))
         self.box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.RestoreDefaults)
         self.box.accepted.connect(self.accept)
         self.box.rejected.connect(self.reject)

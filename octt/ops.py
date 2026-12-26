@@ -6,9 +6,9 @@
 import copy
 from collections import Counter
 
-from octt.i18n import N_, t as tr
+from octt.i18n import N_, iso, t as tr
 from octt.model import Course, Document, Ep, Epg, Room, Teacher
-from octt.rules.hard import broken_hold_together
+from octt.rules.hard import broken_hold_together, candidate_rooms, fits_room
 from octt.rules.place import placement_problems
 from octt.rules.soft import STUDENT_KEYS, TEACHER_KEYS, label
 
@@ -44,6 +44,8 @@ def set_schedule(doc: Document, institution: str, year: str, days: list[tuple[in
     for e in doc.eps.values():
         if "student_start" in e.limits:
             e.limits["student_start"] = min(e.limits["student_start"], n_terms)
+    if "student_start" in doc.params:
+        doc.params["student_start"] = min(doc.params["student_start"], n_terms)
     doc.institution, doc.year, doc.days = institution, year, [name for _, name in days]
     if terms is not None:
         doc.terms = terms
@@ -89,6 +91,42 @@ def save_course(doc: Document, c: Course) -> None:
         if pid in doc.courses and c.id not in doc.courses[pid].hold_together:
             doc.courses[pid].hold_together.append(c.id)
     doc.courses[c.id] = c
+
+
+def kinds(doc: Document) -> list[str]:
+    """The room types in use, once each, for the pickers."""
+    names = [r.kind.strip() for r in doc.rooms.values()] + [c.room_kind.strip() for c in doc.courses.values()]
+    return sorted({n.casefold(): n for n in reversed(names) if n}.values(), key=str.casefold)
+
+
+def set_kind(doc: Document, kind: str, ids: list[int], value: str) -> tuple[int, int, list[str]]:
+    """Give many rooms ("room") or courses ("course") a room type at once. Lessons whose room no longer suits move to a free
+    fitting room at the same time, or come off the grid when there is none. A change that would displace a locked lesson
+    is not made. -> (lessons that changed room, lessons taken off, names left as they were)."""
+    moved, off, kept = 0, 0, []
+    for i in ids:
+        x, attr = (doc.rooms[i], "kind") if kind == "room" else (doc.courses[i], "room_kind")
+        old = getattr(x, attr)
+        setattr(x, attr, value.strip())
+        near = {i, *doc.courses[i].hold_together} if kind == "course" else ()
+        bad = [p for p in doc.placements if (p.room_id == i if kind == "room" else p.course_id in near)
+               and not fits_room(doc, p.course_id, doc.rooms[p.room_id])]
+        if any(p.locked for p in bad):
+            setattr(x, attr, old)
+            kept.append(x.name)
+            continue
+        slots = {}
+        for p in bad:  # partners held together sit in one room: they move as one
+            slots.setdefault((p.term, p.day, p.room_id), []).append(p)
+        for (term, day, _), ps in slots.items():
+            free = candidate_rooms(doc, ps[0].course_id, term, day)
+            for p in ps:
+                if free:
+                    p.room_id = free[0]
+                else:
+                    doc.placements.remove(p)
+            moved, off = moved + len(ps) * bool(free), off + len(ps) * (not free)
+    return moved, off, kept
 
 
 def delete_teacher(doc: Document, tid: int) -> None:
@@ -189,6 +227,11 @@ def _dups(pairs) -> list[str]:
 
 
 def audit(doc: Document) -> list[str]:
+    """Everything wrong with the document: bad data, or (only once the data is sound) lessons that break a hard rule."""
+    return data_problems(doc) or placement_problems(doc)
+
+
+def data_problems(doc: Document) -> list[str]:
     out = []
     for kind, rows in ((N_("group"), doc.epgs), (N_("class"), doc.eps), (N_("teacher"), doc.teachers),
                        (N_("room"), doc.rooms), (N_("course"), doc.courses)):
@@ -231,9 +274,9 @@ def audit(doc: Document) -> list[str]:
     if out:  # placement checks assume the references above are sound
         return out
     placed = Counter(p.course_id for p in doc.placements)
-    out += [tr("{name}: {n} more lesson(s) placed than allowed", name=c.name, n=placed[c.id] - c.lessons)
+    out += [tr("{name}: {n} more lesson(s) placed than allowed", name=iso(c.name), n=placed[c.id] - c.lessons)
             for c in doc.courses.values() if placed[c.id] > c.lessons]
-    return out or placement_problems(doc)
+    return out
 
 
 def trial(doc: Document, mutate) -> list[str]:

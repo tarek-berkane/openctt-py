@@ -2,7 +2,7 @@ from octt import ops
 from octt.demo import demo
 from octt.model import Document, Placement
 from octt.rules.place import bad_slots, plan_place
-from octt.views import blocked, cell, lessons, next_step, summary, title, todo, tooltip
+from octt.views import blocked, cell, lessons, next_kind, next_step, sort_key, summary, title, todo, tooltip
 
 
 def full():
@@ -53,17 +53,24 @@ def test_room_forced_placement_and_hover_reasons():
 
 def test_next_step_walks_through_setup():
     d = Document()
-    msgs = []
+    msgs, kinds = [], []
     for build in (lambda x: ops.add_group(x, "G"), lambda x: ops.add_ep(x, 1, "A"),
                   lambda x: ops.save_teacher(x, __import__("octt.model", fromlist=["Teacher"]).Teacher(1, "T")),
                   lambda x: ops.save_room(x, __import__("octt.model", fromlist=["Room"]).Room(1, "R", 20)),
                   lambda x: ops.save_course(x, __import__("octt.model", fromlist=["Course"]).Course(1, "M", 1, 1, 2, 5))):
         msgs.append(next_step(d))
+        kinds.append(next_kind(d))
         build(d)
-    assert [m.split(":")[-1].strip()[:9] for m in msgs] == ["Data ▸ Ad"] * 5 and len(set(msgs)) == 5
-    assert "2 lesson" in next_step(d)
+    assert [next(k for k in ("group (", "classes", "teachers", "rooms", "courses") if k in m) for m in msgs] == \
+        ["group (", "classes", "teachers", "rooms", "courses"] and kinds == ["epg", "ep", "teacher", "room", "course"]
+    assert "2 lesson" in next_step(d) and next_kind(d) == "solve"
     d.placements = [Placement(1, 0, 0, 1), Placement(1, 1, 0, 1)]
-    assert next_step(d) is None
+    assert next_step(d) is None and next_kind(d) is None
+
+
+def test_names_sort_as_people_expect():
+    names = ["Room 10", "élan", "Room 9", "Zed", "Eva", "room 1", ""]
+    assert sorted(names, key=sort_key) == ["", "élan", "Eva", "room 1", "Room 9", "Room 10", "Zed"]
 
 
 def test_make_terms():

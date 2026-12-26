@@ -9,8 +9,8 @@ import copy
 from collections import Counter
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView,
+from PySide6.QtGui import QBrush, QColor, QKeySequence, QPalette, QShortcut
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QInputDialog,
                                QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSplitter,
                                QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
@@ -18,9 +18,9 @@ from octt import ops, paste
 from octt.i18n import N_, t as tr
 from octt.model import Document
 from octt.ui.dialogs import KINDS
+from octt.ui import theme
 
 ID, SORT = Qt.UserRole, Qt.UserRole + 1
-WARN, MUTED = QColor("#b00020"), QColor("#808080")
 
 
 class Item(QTableWidgetItem):
@@ -32,8 +32,8 @@ class Item(QTableWidgetItem):
         if not isinstance(value, str):
             self.setTextAlignment(Qt.AlignTrailing | Qt.AlignVCenter)  # numbers line up on their last digit
         if warn:
-            self.setForeground(QBrush(WARN))
-            self.setToolTip(warn)
+            self.setForeground(QBrush(QColor(theme.error_color())))
+            self.setToolTip(theme.plain(warn))
 
     def __lt__(self, other):
         return self.data(SORT) < other.data(SORT)
@@ -48,11 +48,11 @@ def _pct(n: int, of: int) -> Item:
     return Item(p, f"{p}%")
 
 
-def _rooms(doc: Document, allowed: set | None) -> Item:
+def _rooms(doc: Document, allowed: set | None, kind: str = "") -> Item:
     if allowed is None:
-        return Item(tr("any"))
+        return Item(kind or tr("any"))
     names = sorted(doc.rooms[r].name for r in allowed if r in doc.rooms)
-    return Item(", ".join(names[:3]) + (" …" if len(names) > 3 else ""))
+    return Item((f"{kind}: " if kind else "") + ", ".join(names[:3]) + (" …" if len(names) > 3 else ""))
 
 
 def group_rows(doc: Document):
@@ -87,7 +87,7 @@ def room_rows(doc: Document):
     in_use = Counter(r for r, _, _ in used)
     for r in doc.rooms.values():
         free = _free(doc, r.blocked)
-        yield r.id, [Item(r.name), Item(r.capacity), Item(in_use[r.id]), Item(free), _pct(in_use[r.id], free)]
+        yield r.id, [Item(r.name), Item(r.capacity), Item(in_use[r.id]), Item(free), _pct(in_use[r.id], free), Item(r.kind or "—")]
 
 
 def course_rows(doc: Document):
@@ -96,7 +96,7 @@ def course_rows(doc: Document):
         held = ", ".join(doc.courses[h].name for h in c.hold_together if h in doc.courses)
         yield c.id, [Item(c.name), Item(c.group or "—"), Item(doc.eps[c.ep_id].name),
                      Item(doc.teachers[c.teacher_id].name), Item(c.lessons), Item(placed[c.id]), Item(c.students),
-                     _rooms(doc, c.allowed_rooms), Item(held or "—")]
+                     _rooms(doc, c.allowed_rooms, c.room_kind), Item(held or "—")]
 
 
 # kind -> (tab title, column titles, rows(doc), timetable view kind or None)
@@ -106,7 +106,7 @@ PAGES = {
            class_rows, "class"),
     "teacher": (N_("Teachers"), [N_("Name"), N_("Courses"), N_("Lessons/week"), N_("Placed"), N_("Free periods"),
                                  N_("Load"), N_("Rooms")], teacher_rows, "teacher"),
-    "room": (N_("Rooms"), [N_("Name"), N_("Seats"), N_("Periods in use"), N_("Free periods"), N_("Use")], room_rows, "room"),
+    "room": (N_("Rooms"), [N_("Name"), N_("Seats"), N_("Periods in use"), N_("Free periods"), N_("Use"), N_("Type")], room_rows, "room"),
     "course": (N_("Courses"), [N_("Name"), N_("Sub-group"), N_("Class"), N_("Teacher"), N_("Lessons/week"), N_("Placed"),
                                N_("Students"), N_("Rooms"), N_("Held with")], course_rows, None),
 }
@@ -128,6 +128,10 @@ class Page(QWidget):
         self.dup_btn = QPushButton(tr("Duplicate"))
         self.paste_btn = QPushButton(tr("Paste list…"))
         self.paste_btn.setToolTip(tr("Add many at once from rows copied out of a spreadsheet (Ctrl+V on the table)"))
+        self.kind_btn = QPushButton(tr("Set room type…"))
+        self.kind_btn.setToolTip(tr("Give the selected rows a room type, e.g. Lab. Shift+click or Ctrl+click selects several rows."))
+        self.kind_btn.setVisible(kind in ("room", "course"))
+        self.kind_btn.clicked.connect(self.set_type)
         self.del_btn = QPushButton(tr("Delete"))
         self.show_btn = QPushButton(tr("Show timetable"))
         self.add_btn.clicked.connect(self.add)
@@ -138,7 +142,7 @@ class Page(QWidget):
         self.show_btn.setVisible(self.view is not None)
         bar = QHBoxLayout()
         bar.addWidget(self.search, 1)
-        for b in (self.add_btn, self.dup_btn, self.paste_btn, self.del_btn, self.show_btn):
+        for b in (self.add_btn, self.dup_btn, self.paste_btn, self.kind_btn, self.del_btn, self.show_btn):
             bar.addWidget(b)
 
         t = self.table = QTableWidget(0, len(headers))
@@ -154,15 +158,15 @@ class Page(QWidget):
         t.currentCellChanged.connect(lambda row, *_: self._picked(row))
         t.itemSelectionChanged.connect(self._update)
 
-        self.heading = QLabel()
+        self.heading = QLabel(textFormat=Qt.PlainText)
         f = self.heading.font()
         f.setPointSizeF(f.pointSizeF() * 1.3)
         f.setBold(True)
         self.heading.setFont(f)
         self.scroll = QScrollArea(widgetResizable=True)
         self.scroll.setFrameShape(QScrollArea.NoFrame)
-        self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
+        theme.mark(self.err)
         self.save_btn = QPushButton(tr("Save"))
         self.revert_btn = QPushButton(tr("Revert"))
         self.save_btn.setDefault(True)
@@ -236,7 +240,7 @@ class Page(QWidget):
         t.setCurrentItem(None)
         for r in range(t.rowCount()):
             if t.item(r, 0).data(ID) == self.current:
-                t.selectRow(r)
+                theme.select_row(t, r)
                 t.scrollToItem(t.item(r, 0))
         t.blockSignals(False)
 
@@ -292,6 +296,7 @@ class Page(QWidget):
         self.revert_btn.setEnabled(dirty)
         has, n = self.current is not None, len(self.selected())
         self.dup_btn.setEnabled(has)
+        self.kind_btn.setEnabled(n > 0)
         self.del_btn.setEnabled(n > 0 or self.editor is not None)
         self.del_btn.setText(tr("Delete") if n < 2 else f"{tr('Delete')} ({n})")
         self.show_btn.setEnabled(has)
@@ -363,6 +368,31 @@ class Page(QWidget):
         self.current = self.table.item(rows[min(at, len(rows) - 1)], 0).data(ID) if rows else None
         self.reload(force=True)  # the neighbour takes the deleted row's place
 
+    def set_type(self):
+        """One room type for all the selected rooms (or: the type all the selected courses need)."""
+        ids = self.selected()
+        if not ids or not self.leave():
+            return
+        attr = "kind" if self.kind == "room" else "room_kind"
+        now = {getattr(self._entities()[i], attr) for i in ids}
+        names = ["", *ops.kinds(self.doc)]
+        value, ok = QInputDialog.getItem(self, tr("Set room type…").rstrip("…"), tr("Room type for {n} row(s); empty = none:", n=len(ids)), names,
+                                         names.index(next(iter(now))) if len(now) == 1 and now <= set(names) else 0, True)
+        if ok:
+            self.apply_type(ids, value)
+
+    def apply_type(self, ids: list[int], value: str):
+        done = []
+        problems = self.win.try_apply(tr("Set room type…").rstrip("…"), lambda d: done.append(ops.set_kind(d, self.kind, ids, value)))
+        if problems:
+            return self.err.setText("\n".join(problems[:4]))
+        self.reload(force=True)
+        moved, off, kept = done[-1]
+        notes = ([tr("{n} lesson(s) moved to a suitable room.", n=moved)] if moved else []) + \
+                ([tr("{n} lesson(s) taken off: no suitable room was free.", n=off)] if off else []) + \
+                ([tr("Left as they were, because a locked lesson sits in the wrong room: {names}", names=", ".join(kept[:6]) + (" …" if len(kept) > 6 else ""))] if kept else [])
+        self.err.setText("\n".join(notes))
+
     def paste_list(self, text: str = ""):
         PasteDialog(self, text).exec()
 
@@ -388,8 +418,8 @@ class PasteDialog(QDialog):
         self.preview.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.preview.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.preview.horizontalHeader().setStretchLastSection(True)
-        self.err = QLabel(wordWrap=True)
-        self.err.setStyleSheet("color: #b00020")
+        self.err = QLabel(wordWrap=True, textFormat=Qt.PlainText)
+        theme.mark(self.err)
         self.box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.box.accepted.connect(self.accept)
         self.box.rejected.connect(self.reject)
@@ -411,7 +441,7 @@ class PasteDialog(QDialog):
             for c, value in enumerate([*row.cells, row.note]):
                 item = QTableWidgetItem(value)
                 if not row.added:
-                    item.setForeground(QBrush(WARN if row.error else MUTED))
+                    item.setForeground(QBrush(QColor(theme.error_color()) if row.error else self.palette().color(QPalette.PlaceholderText)))
                 t.setItem(r, c, item)
         n = sum(row.added for row in rows)
         ok = self.box.button(QDialogButtonBox.Ok)

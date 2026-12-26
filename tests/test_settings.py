@@ -18,6 +18,7 @@ APP = QApplication.instance() or QApplication([])
 def late_start_doc():
     d = demo()
     d.placements = [Placement(1, 1, 0, 1)]  # 5A starts at period 2
+    d.params["student_start"] = 1
     return d
 
 
@@ -26,7 +27,7 @@ def test_document_settings_drive_the_score():
     assert total(score(d)) == 1
     d.weights["student_start"] = 4.0
     assert total(score(d)) == 4.0
-    d.params["student_start"] = 2  # period 2 is now the preferred start
+    d.params["student_start"] = 2  # period 2 is now early enough
     assert score(d) == []
 
 

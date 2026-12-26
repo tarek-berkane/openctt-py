@@ -49,11 +49,12 @@ test: setup
 i18n: setup
 	$(PY) -m tests.i18n_scan
 
-# Nuitka onefile build. Fonts are loaded via __file__, so ship them as data. First build is slow (minutes).
+# Nuitka onefile build. Fonts and the icon are loaded via __file__, so ship them as data. First build is slow (minutes).
 build: setup
 	$(PY) -m pip install -q nuitka
 	$(PY) -m nuitka --mode=onefile --enable-plugin=pyside6 --include-package=octt \
-	  --include-data-dir=octt/fonts=octt/fonts --output-dir=dist --output-filename=octt octt/__main__.py
+	  --include-data-dir=octt/fonts=octt/fonts \
+	  --include-data-dir=octt/icons=octt/icons --linux-icon=octt/icons/octt.png --output-dir=dist --output-filename=octt octt/__main__.py
 
 clean:
 	rm -rf dist *.build *.dist *.onefile-build

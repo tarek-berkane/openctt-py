@@ -7,13 +7,25 @@ from octt.i18n import t as tr
 from octt.model import Document
 
 
+def same_kind(a: str, b: str) -> bool:
+    return a.strip().casefold() == b.strip().casefold()
+
+
 def fits_room(doc: Document, course_id: int, room) -> bool:
-    """Capacity and allowed-room lists of the course (+ hold-together partners); ignores the time."""
+    """Capacity, room type and allowed-room lists of the course (+ hold-together partners); ignores the time."""
     group = [doc.courses[course_id], *(doc.courses[i] for i in doc.courses[course_id].hold_together)]
     return (room.capacity >= sum(c.students for c in group)
+            and all(not c.room_kind.strip() or same_kind(c.room_kind, room.kind) for c in group)
             and all(c.allowed_rooms is None or room.id in c.allowed_rooms for c in group)
             and all((t := doc.teachers[c.teacher_id]).allowed_rooms is None or room.id in t.allowed_rooms
                     for c in group))
+
+
+def wants_kind(doc: Document, course_id: int) -> bool:
+    """The course (or a hold-together partner) names a type of room or the rooms themselves."""
+    c = doc.courses[course_id]
+    return any(x.room_kind.strip() or x.allowed_rooms is not None or doc.teachers[x.teacher_id].allowed_rooms is not None
+               for x in (c, *(doc.courses[i] for i in c.hold_together)))
 
 
 def broken_hold_together(doc: Document, c) -> bool:
@@ -28,7 +40,8 @@ def candidate_rooms(doc: Document, course_id: int, term: int, day: int) -> list[
     busy = {p.room_id for p in doc.placements if (p.term, p.day) == (term, day)}
     out = [r.id for r in doc.rooms.values()
            if fits_room(doc, course_id, r) and (term, day) not in r.blocked and r.id not in busy]
-    return sorted(out, key=lambda i: doc.rooms[i].capacity)  # smallest fitting room first
+    special = not wants_kind(doc, course_id)  # nobody asked for a gym: use one only when no ordinary room is free
+    return sorted(out, key=lambda i: (special and bool(doc.rooms[i].kind.strip()), doc.rooms[i].capacity))  # then the smallest
 
 
 def violations(doc: Document, course_id: int, term: int, day: int, here=None, rooms: bool = True) -> list[str]:

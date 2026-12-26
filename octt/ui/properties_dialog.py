@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QHBoxLayo
 from octt import ops
 from octt.i18n import t as tr
 from octt.model import Document
+from octt.ui import theme
 
 
 def _min(hhmm: str) -> int:
@@ -45,7 +46,7 @@ class PropertiesDialog(QDialog):
         for w in (self.count, self.minutes, self.gap):
             w.valueChanged.connect(self._periods_edited)
         self.first.timeChanged.connect(self._periods_edited)
-        self.info = QLabel()
+        self.info = QLabel(textFormat=Qt.PlainText)
         self.info.setWordWrap(True)
         form = QFormLayout()
         form.addRow(tr("Institution"), self.institution)
@@ -113,5 +114,5 @@ class PropertiesDialog(QDialog):
         except ValueError as e:
             ok = False
             self.info.setText(str(e))
-        self.info.setStyleSheet("" if ok else "color: #b00020")
+        theme.mark(self.info, not ok)
         self.box.button(QDialogButtonBox.Ok).setEnabled(ok)

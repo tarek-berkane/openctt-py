@@ -3,6 +3,7 @@
 # GNU General Public License as published by the Free Software Foundation; either version 2 of
 # the License, or (at your option) any later version. See the LICENSE file.
 """Reports -> .pdf / .html / .xlsx, chosen by the file extension. XLSX is written by hand (zip + XML): one sheet per page, tables only."""
+import datetime
 import re
 import zipfile
 from dataclasses import dataclass
@@ -10,7 +11,8 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
-from octt.i18n import is_rtl
+from octt import template
+from octt.i18n import is_rtl, language
 from octt.reports import Page, to_html
 
 FORMATS = "PDF (*.pdf);;HTML (*.html);;Excel (*.xlsx)"
@@ -23,6 +25,7 @@ class Style:
     header: str = "#e8e8e8"  # background of table headers
     colors: bool = True  # lessons keep their course colour
     borders: bool = True
+    template: str = ""  # path of an HTML template (see octt/template.py); "" = the built-in look. PDF and HTML only
 
 
 def restyle(html: str, st: Style) -> str:
@@ -32,6 +35,46 @@ def restyle(html: str, st: Style) -> str:
         html = re.sub(r"(<td[^>]*?) bgcolor='[^']*'", r"\1", html)
         html = re.sub(r" style='background-color:[^']*'", "", html)
     return html if st.borders else html.replace("border='1'", "border='0'")
+
+
+def compose(pages: list[Page], st: Style, meta: dict | None = None) -> tuple[str, bool] | None:
+    """The pages poured into the user's template -> (html, template is a whole page); None without a template.
+    Raises template.TemplateError for a template that is missing or wrong."""
+    if not st.template:
+        return None
+    tpl = template.load(st.template)
+    values = {"institution": "", "year": "", **(meta or {}), "date": datetime.date.today().isoformat(),
+              "lang": language(), "dir": "rtl" if is_rtl() else "ltr"}
+    bodies = [restyle(p.body, st) for p in pages]
+    content = restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st)
+    page = tpl.is_page
+    tpl.text = template.inline_assets(tpl.text, tpl.base)  # before the names go in: a course called "url(x.png)" reads no file
+    return template.render(tpl, pages, bodies, content, values), page
+
+
+def default_css(st: Style) -> str:
+    fonts = ", ".join(([f"'{st.font}'"] if st.font else []) + ["Inter", "Cairo", "sans-serif"])
+    line = "1px solid #888" if st.borders else "0"
+    return (f"<style>body{{font-family:{fonts};font-size:{st.size or 10:g}pt}}table{{border-collapse:collapse}}"
+            f"td,th{{border:{line};padding:4px;vertical-align:top}}h2{{margin-top:2em}}</style>")
+
+
+NO_SCRIPTS = ('<meta http-equiv="Content-Security-Policy" content="script-src \'none\'; object-src \'none\'; '
+              "frame-src 'none'; base-uri 'none'; form-action 'none'\">")
+
+
+def _no_scripts(html: str) -> str:
+    """The policy goes before anything the template says, with no attempt to skip its comments or doctype: a script hidden
+    between them would run first. Browsers ignore the template's own, later doctype."""
+    return "<!doctype html>" + NO_SCRIPTS + html.lstrip("\ufeff")
+
+
+def _into_head(html: str, snippet: str) -> str:
+    """Put `snippet` first in <head> (so the template's own CSS can override it); create the head if there is none."""
+    for pat in (r"<head[^>]*>", r"<html[^>]*>"):
+        if m := re.search(pat, html, re.I):
+            return html[:m.end()] + ("" if "head" in pat else "<head>") + snippet + ("" if "head" in pat else "</head>") + html[m.end():]
+    return snippet + html
 
 
 class _Rows(HTMLParser):
@@ -131,25 +174,32 @@ def write_xlsx(pages: list[Page], path: str, st: Style = Style()) -> None:
             z.writestr(name, data)
 
 
-def write_html(pages: list[Page], path: str, st: Style = Style()) -> None:
+def write_html(pages: list[Page], path: str, st: Style = Style(), meta: dict | None = None) -> None:
+    css = default_css(st)
+    if (made := compose(pages, st, meta)) is not None:
+        html, whole = made
+        if whole:  # the template is a page of its own: our table CSS goes first in its head, its CSS can override
+            html = _into_head(html, '<meta charset="utf-8">' + css)
+        else:
+            html = f'<!doctype html><html dir="{"rtl" if is_rtl() else "ltr"}"><meta charset="utf-8"><title>{pages[0].title}</title>{css}<body>{html}'
+        Path(path).write_text(_no_scripts(html), encoding="utf-8")
+        return
     body = restyle("".join(to_html(p, i == 0) for i, p in enumerate(pages)), st)
-    fonts = ", ".join(([f"'{st.font}'"] if st.font else []) + ["Inter", "Cairo", "sans-serif"])
-    line = "1px solid #888" if st.borders else "0"
     Path(path).write_text(
         f'<!doctype html><html dir="{"rtl" if is_rtl() else "ltr"}"><meta charset="utf-8"><title>{pages[0].title}</title>'
-        f"<style>body{{font-family:{fonts};font-size:{st.size or 10:g}pt}}table{{border-collapse:collapse}}"
-        f"td,th{{border:{line};padding:4px;vertical-align:top}}h2{{margin-top:2em}}</style><body>" + body, encoding="utf-8")
+        f"{css}<body>" + body, encoding="utf-8")
 
 
-def write(pages: list[Page], path: str, st: Style = Style()) -> None:
-    """Format from the extension (.pdf default)."""
+def write(pages: list[Page], path: str, st: Style = Style(), meta: dict | None = None) -> None:
+    """Format from the extension (.pdf default). `meta` (institution, year) fills the template's placeholders;
+    the Excel export has no use for a template and ignores it."""
     if not pages:
         raise ValueError("nothing to print")
     ext = Path(path).suffix.lower()
     if ext == ".html":
-        write_html(pages, path, st)
+        write_html(pages, path, st, meta)
     elif ext == ".xlsx":
         write_xlsx(pages, path, st)
     else:
         from octt.pdf import write_pdf  # Qt only when needed
-        write_pdf(pages, path, st)
+        write_pdf(pages, path, st, meta)

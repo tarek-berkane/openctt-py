@@ -40,6 +40,7 @@ class Room:
     name: str
     capacity: int
     blocked: set[Slot] = field(default_factory=set)
+    kind: str = ""  # "Lab", "Gym"...; empty = an ordinary room
 
 
 @dataclass
@@ -54,6 +55,7 @@ class Course:
     allowed_rooms: set[int] | None = None
     hold_together: list[int] = field(default_factory=list)  # course ids sharing slot+room
     blocks: list[int] | None = None  # [min block size, min blocks, max blocks]; None = table by lessons/week
+    room_kind: str = ""  # the kind of room it needs; empty = any room, ordinary ones first
 
 
 @dataclass

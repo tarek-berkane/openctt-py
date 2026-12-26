@@ -37,8 +37,12 @@ def test_continuous_and_daily_hours():
 
 def test_student_gap_and_late_start():
     d = doc_with((1, 1, 0, 1), (1, 3, 0, 1))  # 5A: periods 2 and 4 -> starts late, one gap
-    ks = keys(d)
+    ks = keys(d, params={"student_start": 1})
     assert ks.count("student_gaps") == 1 and ks.count("student_start") == 1
+    half = len(d.terms) // 2
+    assert defaults(d)["student_start"] == half and "student_start" not in keys(d)  # by default only an afternoon start is late
+    assert "student_start" in keys(doc_with((1, half, 0, 1))) and "student_start" not in keys(doc_with((1, half - 1, 0, 1)))
+    assert "student_start" not in keys(doc_with((1, 0, 0, 1)), params={"student_start": 2})  # earlier than asked is never late
 
 
 def test_gap_longer_than_indicator_is_not_a_gap():
@@ -62,6 +66,7 @@ def test_course_blocks_only_when_fully_placed_and_contiguous():
 
 def test_weights_scale_the_total():
     d = doc_with((1, 1, 0, 1))
+    d.params["student_start"] = 1
     base = total(score(d))
     assert base == 1 and total(score(d, weights={"student_start": 2.5})) == 2.5
 

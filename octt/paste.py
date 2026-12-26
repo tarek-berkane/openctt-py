@@ -17,8 +17,8 @@ COLUMNS = {
     "epg": (N_("Name"),),
     "ep": (N_("Name"), N_("Group")),
     "teacher": (N_("Name"),),
-    "room": (N_("Name"), N_("Seats")),
-    "course": (N_("Name"), N_("Class"), N_("Teacher"), N_("Lessons/week"), N_("Students"), N_("Sub-group")),
+    "room": (N_("Name"), N_("Seats"), N_("Type")),
+    "course": (N_("Name"), N_("Class"), N_("Teacher"), N_("Lessons/week"), N_("Students"), N_("Sub-group"), N_("Room type")),
 }
 
 
@@ -102,7 +102,7 @@ def _teacher(doc, name):
     return tr("added")
 
 
-def _room(doc, name, seats):
+def _room(doc, name, seats, kind):
     name = _name(name)
     if not seats:
         raise ValueError(tr("{column} is missing", column=tr("Seats")))
@@ -110,11 +110,11 @@ def _room(doc, name, seats):
     if _find(doc.rooms, name):
         raise Exists(tr("already exists"))
     r = next_id(doc.rooms)
-    doc.rooms[r] = Room(r, name, seats)
+    doc.rooms[r] = Room(r, name, seats, kind=kind)
     return tr("added")
 
 
-def _course(doc, name, cls, teacher, lessons, students, group):
+def _course(doc, name, cls, teacher, lessons, students, group, room_kind):
     name, note = _name(name), tr("added")
     eps = _find(doc.eps, cls)
     if not eps:
@@ -133,7 +133,7 @@ def _course(doc, name, cls, teacher, lessons, students, group):
         doc.teachers[t] = Teacher(t, teacher)
         ts, note = [doc.teachers[t]], tr("added, with new teacher {name}", name=teacher)
     c = next_id(doc.courses)
-    doc.courses[c] = Course(c, name, e, ts[0].id, lessons=lessons, students=students, group=group)
+    doc.courses[c] = Course(c, name, e, ts[0].id, lessons=lessons, students=students, group=group, room_kind=room_kind)
     return note
 
 

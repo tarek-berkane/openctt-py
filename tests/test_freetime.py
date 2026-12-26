@@ -1,7 +1,8 @@
 """Free time: only slots where class, teacher and a fitting room are all free; booking places and locks them."""
 import copy
 
-from PySide6.QtCore import QItemSelectionModel
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from octt import ops
@@ -71,17 +72,33 @@ def test_same_day_picks_share_a_room_when_one_is_free_for_all():
     assert rooms([at[0, 1], at[0, 2]]) == [(0, 1, 2), (0, 2, 2)]  # different days: each its smallest room
 
 
+def free_cells(dlg):
+    return [it for t in range(dlg.week.rowCount()) for d in range(dlg.week.columnCount())
+            if (it := dlg.week.item(t, d)) and it.flags() & Qt.ItemIsSelectable]
+
+
+def pick(dlg, i):
+    """Click the i-th best period."""
+    f = dlg.found[i]
+    rect = dlg.week.visualItemRect(dlg.week.item(f.term, f.day))
+    QTest.mouseClick(dlg.week.viewport(), Qt.LeftButton, Qt.NoModifier, rect.center())
+
+
 def test_dialog_finds_books_and_undoes():
     from octt.ui.freetime_dialog import FreeTimeDialog
-    w = window(demo())
+    d = demo()
+    d.teachers[2].blocked.add((3, 3))
+    w = window(d)
     dlg = FreeTimeDialog(w, ep_id=2, teacher_id=2)
-    assert dlg.editor.ep.currentData() == 2 and dlg.table.rowCount() == len(dlg.found) > 0
+    assert dlg.editor.ep.currentData() == 2 and len(free_cells(dlg)) == len(dlg.found) > 0
     assert not dlg.add_btn.isEnabled()
-    dlg.table.selectRow(0)
-    assert dlg.add_btn.isEnabled() and dlg.together.text() == ""  # one lesson: its row already says it
-    dlg.table.selectionModel().select(dlg.table.model().index(1, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
-    assert "2" in dlg.together.text()
-    dlg.table.selectRow(0)
+    assert dlg.add_btn.text() == "Add"  # never "Add 0 lessons"
+    pick(dlg, 0)
+    assert dlg.add_btn.isEnabled() and dlg.together.text().startswith("1 lesson") and dlg.picked() == dlg.found[:1]
+    pick(dlg, 1)
+    assert dlg.together.text().startswith("2 lesson")
+    pick(dlg, 1)  # a second click drops it
+    assert dlg.week.item(3, 3).toolTip() and not dlg.week.item(3, 3).flags() & Qt.ItemIsSelectable  # taken: says why
     before = len(w.doc.placements)
     dlg.accept()
     c = w.doc.courses[dlg.booked]
@@ -95,10 +112,10 @@ def test_dialog_searches_again_before_booking_a_changed_form():
     from octt.ui.freetime_dialog import FreeTimeDialog
     w = window(demo())
     dlg = FreeTimeDialog(w)
-    dlg.table.selectRow(0)
+    pick(dlg, 0)
     dlg.editor.students.setValue(99)  # nothing fits now, but the search has not run yet
     dlg.accept()
-    assert dlg.booked is None and dlg.table.rowCount() == 0 and len(w.doc.courses) == 3
+    assert dlg.booked is None and not free_cells(dlg) and len(w.doc.courses) == 3
 
 
 def test_menu_action_starts_from_the_teacher_on_screen_and_shows_the_class_after():
@@ -111,7 +128,7 @@ def test_menu_action_starts_from_the_teacher_on_screen_and_shows_the_class_after
         seen.append(dlg.editor.teacher.currentData())
         dlg.editor.ep.setCurrentIndex(dlg.editor.ep.findData(2))
         dlg.search()
-        dlg.table.selectRow(0)
+        pick(dlg, 0)
         dlg.accept()
         return 1
 

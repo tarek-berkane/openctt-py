@@ -52,6 +52,13 @@ def find(doc: Document, course: Course) -> list[Free]:
     return sorted(out, key=lambda f: (f.penalty, f.day, f.term))
 
 
+def why_not(doc: Document, course: Course) -> dict[tuple[int, int], str]:
+    """slot -> the first reason a lesson of `course` cannot go there, for every slot find() leaves out."""
+    t, _, cid = _probe(doc, course)
+    slots = ((term, day) for term in range(len(t.terms)) for day in range(len(t.days)))
+    return {s: v[0] for s in slots if (v := violations(t, cid, *s))}
+
+
 def rooms(picks: list[Free]) -> list[tuple[int, int, int]]:
     """(term, day, room) per pick. Picks on the same day share a room when one is free in all of them,
     so a double lesson stays in one room; otherwise each takes its smallest fitting room."""
